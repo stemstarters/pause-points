@@ -95,6 +95,7 @@ svg{width:22px;height:22px;flex:none}
 .meta{font-size:14px;color:var(--soft)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;align-items:center}
 .acts .go{flex:1 1 auto}
+.card .acts{flex-wrap:nowrap}.card .acts .go{min-width:0;padding-inline:10px}.card .acts .ghost{flex:none;padding-inline:10px}
 .ib{width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;color:var(--coral);border:2px solid var(--line)}
 .ib[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}.ib[aria-pressed=true] svg{fill:currentColor}
 .star[aria-pressed=true]{background:var(--pink);color:var(--deep);border-color:var(--pink)}
@@ -127,7 +128,11 @@ select{min-height:44px;border-radius:12px;border:2px solid var(--line);backgroun
 .stops{display:grid;gap:10px}
 .stop{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .stop .n{width:36px;height:36px;border-radius:50%;background:var(--sun);color:#fff;display:grid;place-items:center;font-weight:800}
-.stop b{display:block}.stop .addl{display:block;color:var(--deep);font-weight:800;background:var(--note);border-radius:8px;padding:2px 8px;margin-top:4px;white-space:pre-line}.stop span{color:var(--soft);font-size:14px}
+.stop b{display:block}
+.stopsel{min-height:36px;padding:2px 8px;font-weight:800;border-radius:10px;max-width:100%;color:var(--ink)}
+.stop{grid-template-columns:auto minmax(0,1fr) auto auto auto}.stop .rm{width:44px;padding:0}
+@media(max-width:560px){.stop{grid-template-columns:auto minmax(0,1fr) auto auto}}
+.addstop{justify-self:start;border-style:dashed}.stop .addl{display:block;color:var(--deep);font-weight:800;background:var(--note);border-radius:8px;padding:2px 8px;margin-top:4px;white-space:pre-line}.stop span{color:var(--soft);font-size:14px}
 @media(max-width:560px){.stop{grid-template-columns:auto minmax(0,1fr) auto}.stop .go{grid-column:1/-1}}
 .save{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;margin-top:22px;padding:16px;border-radius:16px;background:var(--bg);border:2px dashed var(--mag)}
 .save label{display:grid;gap:6px;font-weight:800}
@@ -141,6 +146,7 @@ h3.sm{font-size:22px;margin-top:28px}
 <section id="plan" class="band view" data-view="plan" hidden>
  <div class="wrap">
   <div class="head"><div><h2>Plan my stops</h2><p>Chunk your lesson and get a different strategy at each pause. Stops come about every <span id="every">8</span> minutes for this grade band.</p></div></div>
+  <div class="pick" id="ppick"></div>
   <div class="prow">
    <label for="len">Lesson length</label>
    <select id="len"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select>
@@ -324,6 +330,10 @@ footer{color:var(--soft);font-size:14px}
 #surcard.pop{animation:pop .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{0%{transform:scale(.3) rotate(-14deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(0)}}
 .surin .acts{justify-content:center}.surin .acts button{flex:1}.surin .ghost{background:var(--bg)}
+#addto{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:28;padding:16px}
+#addto[hidden]{display:none}
+#addto .box{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;max-width:520px;width:100%;display:grid;gap:12px;max-height:90vh;overflow:auto}
+#addlist .stop{grid-template-columns:auto minmax(0,1fr) auto}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
 #modal[hidden]{display:none}
 #modal .box{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;max-width:420px;width:100%;display:grid;gap:12px}
@@ -349,6 +359,10 @@ footer{color:var(--soft);font-size:14px}
 <div id="sur" hidden role="dialog" aria-modal="true" aria-label="Surprise strategy">
  <div class="surin"><div class="surtop"><b>✨ Try this one!</b></div><div id="surcard"></div>
  <div class="acts"><button class="go" id="surnext">Another one</button><button class="ghost" id="surclose">Close</button></div></div>
+</div>
+<div id="addto" hidden role="dialog" aria-modal="true" aria-labelledby="addh">
+ <div class="box"><h3 id="addh">Add to my plan</h3><p class="meta" id="addsub"></p><div id="addlist" class="stops"></div>
+ <div class="acts"><button class="go" data-act="putnew">+ Add as a new stop</button><button class="ghost" data-act="goplan">Go to my plan</button><button class="ghost" id="addclose">Close</button></div></div>
 </div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
  <div class="box"><h3 id="mtitle">How did it go?</h3><p id="mname" class="meta"></p>
@@ -410,9 +424,11 @@ const stems=x=>x.s.map(([e,s])=>sel.lang==='en'?`<div>${esc(e)}</div>`:sel.lang=
 const tlabel=m=>m===1?'1 min':m===3?'2–3 min':'5 min';
 
 function renderPick(){
+ $('ppick').innerHTML=['type','grade'].map(k=>`<label for="psel-${k}">${OPT[k].label}<select id="psel-${k}" data-k="${k}">${OPT[k].o.map(([val,l])=>`<option value="${val}"${sel[k]===val?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');
  $('pick').innerHTML=Object.entries(OPT).map(([k,v])=>`<label for="sel-${k}">${v.label}<select id="sel-${k}" data-k="${k}">${v.o.map(([val,l])=>`<option value="${val}"${sel[k]===val?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');
 }
-$('pick').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;sel[k]=e.target.value;store.set('sel',sel);offset=0;renderLang();renderResults();renderPlan();renderMine();renderList();renderWeek()});
+const onPick=e=>{const k=e.target.dataset.k;if(!k)return;sel[k]=e.target.value;store.set('sel',sel);offset=0;renderLang();renderResults();renderPick();renderPlan();renderMine();renderList();renderWeek()};
+$('pick').addEventListener('change',onPick);$('ppick').addEventListener('change',onPick);
 function hash(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 function pool(){
  const t=+sel.time,anyT=sel.time==='all',anyG=sel.group==='all';
@@ -423,7 +439,7 @@ const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const STAR=SV('<path d="M12 17.75l-6.17 3.24 1.18-6.87L2 9.26l6.9-1 3.1-6.26 3.1 6.26 6.9 1-5 4.86 1.18 6.87z"/>'),CHECK=SV('<path d="M5 12l5 5L20 7"/>');
 function iconBtns(x){const f=favs.includes(x.id);return `<button class="ib" data-act="fav" data-id="${x.id}" aria-pressed="${f}" aria-label="${f?'Remove from':'Save to'} favorites" title="${f?'Saved':'Save'}">${STAR}</button><button class="ib" data-act="log" data-id="${x.id}" aria-label="I tried it" title="I tried it">${CHECK}</button>`}
 function card(x){
- return `<article class="card"><div class="top"><h3>${esc(nm(x))}</h3><span class="time">${tlabel(x.m)}</span></div>${sub(x)}<div class="note">${stems(x)}</div><details class="more"><summary>How to run it</summary><p>${esc(x.how)}</p><p class="meta"><b>Materials:</b> ${esc(x.mat)}</p><p class="meta">${esc(x.why)}</p></details><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button>${iconBtns(x)}</div></article>`;
+ return `<article class="card"><div class="top"><h3>${esc(nm(x))}</h3><span class="time">${tlabel(x.m)}</span></div>${sub(x)}<div class="note">${stems(x)}</div><details class="more"><summary>How to run it</summary><p>${esc(x.how)}</p><p class="meta"><b>Materials:</b> ${esc(x.mat)}</p><p class="meta">${esc(x.why)}</p></details><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button><button class="ghost" data-act="addplan" data-id="${x.id}" title="Add to my plan">+ Plan</button>${iconBtns(x)}</div></article>`;
 }
 function renderResults(){
  const p=pool(),n=p.length,out=p;
@@ -433,17 +449,27 @@ function renderResults(){
  $('surprise').disabled=!n;
 }
 let plan={len:30,picks:[],edits:{}};
-function marksFor(len){const every=sel.grade==='k1'?7:sel.grade==='45'?10:8,m=[];for(let t=every;t<=len-3;t+=every)m.push(t);return m}
+function marksFor(len,grade=sel.grade,n){const every=grade==='k1'?7:grade==='45'?10:8,m=[];for(let t=every;t<=len-3;t+=every)m.push(t);
+ if(n==null||n===m.length)return m;return Array.from({length:n},(_,i)=>Math.max(1,Math.round(len*(i+1)/(n+1))))}
 function freshPicks(n){const p=pool();return Array.from({length:n},(_,i)=>p[(i*2+planSeed)%p.length].id)}
 function renderPlan(){
  const len=+$('len').value,every=sel.grade==='k1'?7:sel.grade==='45'?10:8;
  $('every').textContent=every;$('endlbl').textContent=len+' min';
- const marks=marksFor(len);
- if(plan.len!==len||plan.picks.length!==marks.length||plan.picks.some(id=>!byId[id])){plan={len,picks:freshPicks(marks.length),edits:{}};$('psave').textContent='Save this plan'}
+ const auto=marksFor(len).length;
+ if(plan.len!==len&&plan.keep){plan.len=len}
+ if(plan.len!==len||(!plan.keep&&plan.picks.length!==auto)||plan.picks.some(id=>!byId[id])){plan={len,picks:freshPicks(auto),edits:{}};$('psave').textContent='Save this plan'}
+ const marks=marksFor(len,sel.grade,plan.picks.length);
  $('track').innerHTML=`<div class="bar"></div><div class="fill" style="width:100%"></div>`+marks.map((m,i)=>`<div class="pin" style="left:${m/len*100}%" title="Minute ${m}">${i+1}</div>`).join('');
- $('stops').innerHTML=marks.length?marks.map((m,i)=>{const x=byId[plan.picks[i]];const ed=plan.edits[i],v=eff(x,ed);return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${m}: ${esc(nm(x))}${ed?' <span class="edited">Edited for this lesson</span>':''}</b><span>${tlabel(x.m)} · ${esc(v.how)}</span>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="ghost" data-act="swap" data-i="${i}" aria-label="Swap stop ${i+1}">Swap</button><button class="go" data-act="present" data-id="${x.id}" data-ctx="plan" data-stop="${i}">Present</button></div>`}).join(''):'<div class="empty">This lesson is short enough for one stop at the end.</div>';
+ $('stops').innerHTML=marks.length?marks.map((m,i)=>{const x=byId[plan.picks[i]];const ed=plan.edits[i],v=eff(x,ed);return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${m}: <select class="stopsel" data-i="${i}" aria-label="Strategy for stop ${i+1}">${stratOpts(x.id)}</select>${ed?' <span class="edited">Edited for this lesson</span>':''}</b><span>${tlabel(x.m)} · ${esc(v.how)}</span>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="ghost" data-act="swap" data-i="${i}" aria-label="Swap stop ${i+1}" title="Random new one">Swap</button><button class="ghost rm" data-act="rmstop" data-i="${i}" aria-label="Remove stop ${i+1}" title="Remove stop">✕</button><button class="go" data-act="present" data-id="${x.id}" data-ctx="plan" data-stop="${i}">Present</button></div>`}).join(''):'<div class="empty">No stops yet. Add one below, or add strategies from Find.</div>';
+ $('stops').insertAdjacentHTML('beforeend','<button class="ghost addstop" data-act="addstop">+ Add a stop</button>');
 }
-function swap(i){const p=pool().map(x=>x.id),cur=plan.picks[i],avail=p.filter(id=>!plan.picks.includes(id));const list=avail.length?avail:p.filter(id=>id!==cur);if(!list.length)return;const at=(list.indexOf(cur)+1+Math.floor(Math.random()*list.length))%list.length;plan.picks[i]=list[at];delete plan.edits[i];syncSaved();renderPlan()}
+function stratOpts(cur){const p=pool(),ids=new Set(p.map(x=>x.id)),o=x=>`<option value="${x.id}"${x.id===cur?' selected':''}>${esc(nm(x))}</option>`;
+ return `<optgroup label="Fits this lesson">${p.map(o).join('')}</optgroup><optgroup label="Other strategies">${S.filter(x=>!ids.has(x.id)).map(o).join('')}</optgroup>`}
+function setStop(i,id){plan.picks[i]=id;delete plan.edits[i];plan.keep=true;syncSaved();renderPlan()}
+function addStop(id){if(!id){const p=pool().map(x=>x.id),f=p.find(x=>!plan.picks.includes(x))||p[0]||S[0].id;id=f}plan.picks.push(id);plan.keep=true;syncSaved();renderPlan()}
+function rmStop(i){plan.picks.splice(i,1);const ne={};for(const k in plan.edits){const n=+k;if(n<i)ne[n]=plan.edits[k];else if(n>i)ne[n-1]=plan.edits[k]}plan.edits=ne;plan.keep=true;syncSaved();renderPlan()}
+$('stops').addEventListener('change',e=>{if(e.target.classList.contains('stopsel'))setStop(+e.target.dataset.i,e.target.value)});
+function swap(i){const p=pool().map(x=>x.id),cur=plan.picks[i],avail=p.filter(id=>!plan.picks.includes(id));const list=avail.length?avail:p.filter(id=>id!==cur);if(!list.length)return;const at=(list.indexOf(cur)+1+Math.floor(Math.random()*list.length))%list.length;plan.picks[i]=list[at];delete plan.edits[i];plan.keep=true;syncSaved();renderPlan()}
 function syncSaved(){if(!plan.pid)return;const sp=plans.find(q=>q.pid===plan.pid);if(!sp)return;sp.picks=[...plan.picks];sp.len=plan.len;sp.edits=JSON.parse(JSON.stringify(plan.edits));store.set('plans',plans);renderSaved()}
 const fmtDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -458,8 +484,8 @@ function weekRange(){const d=new Date();d.setHours(0,0,0,0);const mon=new Date(d
 function renderWeekLessons(){const [a,z,t,mon,sun]=weekRange(),md=x=>x.toLocaleDateString(undefined,{month:'short',day:'numeric'});
  $('wkh').textContent=wkOff===0?'My lessons this week':wkOff===-1?`Last week · ${md(mon)}–${md(sun).replace(/^[A-Za-z]+ /,(mon.getMonth()===sun.getMonth()?"":"$&"))}`:wkOff===1?`Next week · ${md(mon)}–${md(sun).replace(/^[A-Za-z]+ /,(mon.getMonth()===sun.getMonth()?"":"$&"))}`:`Week of ${md(mon)}–${md(sun).replace(/^[A-Za-z]+ /,(mon.getMonth()===sun.getMonth()?"":"$&"))}`;$('wknow').hidden=wkOff===0;
  const list=plans.filter(p=>p.date>=a&&p.date<=z).sort((x,y)=>x.date.localeCompare(y.date));
- $('weeklessons').innerHTML=list.length?list.map(p=>{const every=p.grade==='k1'?7:p.grade==='45'?10:8;return `<div class="wl${p.date===t?' today':''}"><div class="wlh"><div><span class="day">${p.date===t?'Today · ':''}${esc(fmtDate(p.date))}</span><br><b>${esc(p.subj)}</b> <span class="meta">${p.len} min</span></div><div class="acts"><button class="ghost" data-act="open" data-pid="${p.pid}">Open in Plan</button></div></div>`+
- p.picks.filter(id=>byId[id]).map((id,i)=>{const x=byId[id],ed=p.edits&&p.edits[i],v=eff(x,ed);return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${every*(i+1)}: ${esc(nm(x))}</b>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="go" data-act="present" data-id="${id}" data-ctx="saved" data-pid="${p.pid}" data-stop="${i}">Present</button></div>`}).join('')+`</div>`}).join(''):wkOff!==0?'<div class="empty" style="border-color:rgba(42,23,71,.25);color:#4a3566">No lessons saved for that week.</div>':'<div class="empty" style="border-color:rgba(42,23,71,.25);color:#4a3566">No lessons saved for this week yet. In Plan my stops, save a plan with a date this week and it will show up here.</div>';
+ $('weeklessons').innerHTML=list.length?list.map(p=>{const mk=marksFor(p.len,p.grade,p.picks.length);return `<div class="wl${p.date===t?' today':''}"><div class="wlh"><div><span class="day">${p.date===t?'Today · ':''}${esc(fmtDate(p.date))}</span><br><b>${esc(p.subj)}</b> <span class="meta">${p.len} min</span></div><div class="acts"><button class="ghost" data-act="open" data-pid="${p.pid}">Open in Plan</button></div></div>`+
+ p.picks.filter(id=>byId[id]).map((id,i)=>{const x=byId[id],ed=p.edits&&p.edits[i],v=eff(x,ed);return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${mk[i]}: ${esc(nm(x))}</b>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="go" data-act="present" data-id="${id}" data-ctx="saved" data-pid="${p.pid}" data-stop="${i}">Present</button></div>`}).join('')+`</div>`}).join(''):wkOff!==0?'<div class="empty" style="border-color:rgba(42,23,71,.25);color:#4a3566">No lessons saved for that week.</div>':'<div class="empty" style="border-color:rgba(42,23,71,.25);color:#4a3566">No lessons saved for this week yet. In Plan my stops, save a plan with a date this week and it will show up here.</div>';
 }
 function renderWeek(){
  const d=new Date(),days=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5),x=S[Math.floor((days+3)/7)%S.length];
@@ -477,7 +503,7 @@ function renderList(){
  const q=$('q').value.trim().toLowerCase();
  const r=S.filter(x=>!q||[x.en,x.es,x.how,x.g,x.mat].join(' ').toLowerCase().includes(q)||x.s.flat().join(' ').toLowerCase().includes(q));
  $('count').textContent=`${S.length} strategies, each with English and Spanish stems. Showing ${r.length}.`;
- $('list').innerHTML=r.map(x=>`<details class="item" data-id="${x.id}"${was.has(x.id)?' open':''}><summary><b>${esc(x.en)}</b><span class="meta">${esc(x.es)} · ${tlabel(x.m)}</span></summary><div class="body"><p>${esc(x.how)}</p><div class="note">${stems(x)}</div><p class="meta"><b>Materials:</b> ${esc(x.mat)} · <b>Grouping:</b> ${esc(x.g.replace(' ',', '))}</p><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button><button class="ghost" data-act="poster" data-id="${x.id}">Poster</button>${iconBtns(x)}</div></div></details>`).join('')||'<div class="empty">No strategies match that search.</div>';
+ $('list').innerHTML=r.map(x=>`<details class="item" data-id="${x.id}"${was.has(x.id)?' open':''}><summary><b>${esc(x.en)}</b><span class="meta">${esc(x.es)} · ${tlabel(x.m)}</span></summary><div class="body"><p>${esc(x.how)}</p><div class="note">${stems(x)}</div><p class="meta"><b>Materials:</b> ${esc(x.mat)} · <b>Grouping:</b> ${esc(x.g.replace(' ',', '))}</p><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button><button class="ghost" data-act="addplan" data-id="${x.id}">+ Plan</button><button class="ghost" data-act="poster" data-id="${x.id}">Poster</button>${iconBtns(x)}</div></div></details>`).join('')||'<div class="empty">No strategies match that search.</div>';
 }
 function renderLang(){document.querySelectorAll('[data-lang-toggle]').forEach(el=>el.innerHTML='<b>Stems</b>'+OPT.lang.o.map(([v,l])=>`<button type="button" data-lang="${v}" aria-pressed="${sel.lang===v}">${v==='both'?'Both':l}</button>`).join(''))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;sel.lang=b.dataset.lang;store.set('sel',sel);renderPick();renderLang();renderResults();renderPlan();renderMine();renderList();if(!$('pres').hidden&&curId)present(curId);if(!$('poster').hidden)renderPosters()});
@@ -494,6 +520,16 @@ function sheet(x){const L=sel.lang,paw=document.querySelector('#hero .paw').oute
  <div class="sh-foot"><span>Materials: ${esc(x.mat)}</span><span>Pause Points</span></div></div>`}
 function renderPosters(){$('posheets').innerHTML=posterIds.map(id=>sheet(byId[id])).join('');$('pocount').textContent=posterIds.length>1?`${posterIds.length} posters`:'';}
 function openPosters(ids){posterIds=ids;renderLang();renderPosters();$('poster').hidden=false;$('poster').scrollTop=0;$('poprint').focus()}
+let addId=null;
+function openAddTo(id){addId=id;const x=byId[id];renderPlan();
+ $('addh').textContent=`Add “${nm(x)}” to my plan`;
+ const sp=plan.pid&&plans.find(q=>q.pid===plan.pid);
+ $('addsub').textContent=(sp?`Plan: ${sp.subj} (${fmtDate(sp.date)})`:'Your current plan (not saved yet)')+'. Put it in place of a stop, or add it as a new one.';
+ const mk=marksFor(plan.len,sel.grade,plan.picks.length);
+ $('addlist').innerHTML=plan.picks.map((pid,i)=>`<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${mk[i]}: ${esc(nm(byId[pid]))}</b></div><button class="ghost" data-act="putstop" data-i="${i}">${pid===id?'Already here':'Put it here'}</button></div>`).join('')||'<div class="empty">No stops yet.</div>';
+ $('addto').hidden=false;$('addclose').focus()}
+function closeAddTo(msg){$('addto').hidden=true;$('sur').hidden=true;toast(msg+' · see Plan')}
+document.addEventListener('click',e=>{if(e.target.id==='addclose'||e.target.id==='addto')$('addto').hidden=true});
 function all(){renderLang();renderPick();renderResults();renderPlan();renderSaved();renderWeek();renderMine();renderList()}
 
 let left=60,start=60,tick=null,curId=null;
@@ -526,6 +562,12 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const id=b.dataset.id,a=b.dataset.act;
  if(a==='poster')openPosters([id]);
+ if(a==='rmstop')rmStop(+b.dataset.i);
+ if(a==='addstop')addStop();
+ if(a==='addplan')openAddTo(id);
+ if(a==='putstop'){setStop(+b.dataset.i,addId);closeAddTo(`Put in stop ${+b.dataset.i+1}`)}
+ if(a==='putnew'){addStop(addId);closeAddTo(`Added as stop ${plan.picks.length}`)}
+ if(a==='goplan'){$('addto').hidden=true;$('sur').hidden=true;location.hash='plan'}
  if(a==='present')present(id,b.dataset.ctx?{k:b.dataset.ctx,i:+b.dataset.stop,pid:b.dataset.pid}:null);
  if(a==='swap')swap(+b.dataset.i);
  if(a==='fav'){const on=!favs.includes(id);toast(on?'Saved to My stuff':'Removed from favorites');favs=on?[...favs,id]:favs.filter(f=>f!==id);store.set('fav',favs);renderResults();renderWeek();renderMine();renderList()}
@@ -536,7 +578,7 @@ function surprise(){const p=pool();if(!p.length)return;let list=p.filter(x=>x.id
  const box=$('surcard');box.innerHTML=card(x);box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');$('sur').hidden=false;$('surnext').focus()}
 $('surprise').onclick=surprise;$('surnext').onclick=surprise;
 $('surclose').onclick=()=>{$('sur').hidden=true};
-$('sur').addEventListener('click',e=>{if(e.target.id==='sur')$('sur').hidden=true;if(e.target.closest('[data-act=present]'))$('sur').hidden=true});
+$('sur').addEventListener('click',e=>{if(e.target.id==='sur')$('sur').hidden=true;if(e.target.closest('[data-act=present]'))$('sur').hidden=true;if(e.target.closest('[data-act=addplan]'))$('sur').hidden=true});
 $('len').onchange=renderPlan;
 $('replan').onclick=()=>{planSeed++;plan.picks=[];renderPlan()};
 $('len').addEventListener('change',()=>{$('psubj').value=''});
@@ -551,7 +593,7 @@ $('saveform').addEventListener('submit',e=>{
 });
 const onSaved=e=>{
  const b=e.target.closest('[data-pid]');if(!b)return;const p=plans.find(x=>x.pid===b.dataset.pid);if(!p)return;
- if(b.dataset.act==='open'){sel.type=p.type;sel.grade=p.grade;store.set('sel',sel);$('len').value=p.len;plan={len:p.len,picks:[...p.picks],edits:JSON.parse(JSON.stringify(p.edits||{})),pid:p.pid};$('pdate').value=p.date;$('psubj').value=p.subj;$('psave').textContent='Save changes';renderPick();renderResults();renderPlan();$('savemsg').textContent=`Opened “${p.subj}” (${fmtDate(p.date)}). Your word edits save as you go. Tap Save changes after swapping stops.`;location.hash='plan'}
+ if(b.dataset.act==='open'){sel.type=p.type;sel.grade=p.grade;store.set('sel',sel);$('len').value=p.len;plan={len:p.len,picks:[...p.picks],edits:JSON.parse(JSON.stringify(p.edits||{})),pid:p.pid,keep:true};$('pdate').value=p.date;$('psubj').value=p.subj;$('psave').textContent='Save changes';renderPick();renderResults();renderPlan();$('savemsg').textContent=`Opened “${p.subj}” (${fmtDate(p.date)}). Your word edits save as you go. Tap Save changes after swapping stops.`;location.hash='plan'}
  if(b.dataset.act==='share'){location.hash=planCode(p)}
  if(b.dataset.act==='del'){if(confirmDel===p.pid){plans=plans.filter(x=>x!==p);store.set('plans',plans);confirmDel=null}else confirmDel=p.pid;renderSaved()}
 };$('saved').addEventListener('click',onSaved);$('wkprev').onclick=()=>{wkOff--;renderWeekLessons()};$('wknext').onclick=()=>{wkOff++;renderWeekLessons()};$('wknow').onclick=()=>{wkOff=0;renderWeekLessons()};$('weeklessons').addEventListener('click',e=>{const b=e.target.closest('[data-act=open]');if(b)onSaved(e)});$('saved2').addEventListener('click',onSaved);
@@ -606,7 +648,7 @@ $('ped').addEventListener('submit',e=>{e.preventDefault();const o=ORIG[curId],s=
  present(curId);if(pctx&&pctx.k==='plan')toast(plan.pid?'Saved to this lesson':'Saved. Save the plan to keep it');if(pctx&&pctx.k==='saved')toast('Saved to this lesson')});
 $('ped-cancel').onclick=()=>{$('ped').hidden=true};
 $('ped-reset').onclick=()=>{putEdit(null);present(curId);toast('Back to the original')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('poster').hidden)$('poster').hidden=true;else if(!$('sur').hidden)$('sur').hidden=true;else if(!$('pres').hidden){if(!$('ped').hidden)$('ped').hidden=true;else $('pclose').click()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('addto').hidden)$('addto').hidden=true;else if(!$('poster').hidden)$('poster').hidden=true;else if(!$('sur').hidden)$('sur').hidden=true;else if(!$('pres').hidden){if(!$('ped').hidden)$('ped').hidden=true;else $('pclose').click()}}});
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800)}
 const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const unhex=s=>{try{return new TextDecoder().decode(new Uint8Array((s.match(/../g)||[]).map(x=>parseInt(x,16))))}catch(e){return ''}};
@@ -616,9 +658,9 @@ function readCode(c){const a=c.split('-');if(a[0]!=='p'||a.length<6)return null;
 let shown=null;
 document.addEventListener('click',e=>{if(e.target.id==='copylink'){const ok=/(teachertabs\.com|stemstarters\.(com|github\.io))$/.test(location.hostname);copy(ok?location.href:'https://pausepoints.teachertabs.com/'+location.hash,e.target)}});
 function renderShared(p){
- shown=p;const every=p.grade==='k1'?7:p.grade==='45'?10:8;
+ shown=p;const mk=marksFor(p.len,p.grade,p.picks.length);
  $('sharebox').innerHTML=`<div class="kick">Pause Points plan · ${p.len}-minute lesson</div><h2>${esc(p.subj)}</h2><p class="when">${esc(fmtDate(p.date))}</p>`+
- p.picks.map((id,i)=>{const x=byId[id];return `<div class="sstop"><div class="n">${i+1}</div><div><h3>Minute ${every*(i+1)}: ${esc(x.en)}</h3><div class="es">${esc(x.es)} · ${tlabel(x.m)}</div>${(()=>{const v=eff(x,p.edits&&p.edits[i]);return `<p style="margin:6px 0 0">${esc(v.how)}</p><div class="note">${addLine(v.add)}${stemHtml(v.s,'both')}</div>`})()}</div><button class="go" data-act="present" data-id="${x.id}" data-ctx="shared" data-stop="${i}">Present</button></div>`}).join('')+
+ p.picks.map((id,i)=>{const x=byId[id];return `<div class="sstop"><div class="n">${i+1}</div><div><h3>Minute ${mk[i]}: ${esc(x.en)}</h3><div class="es">${esc(x.es)} · ${tlabel(x.m)}</div>${(()=>{const v=eff(x,p.edits&&p.edits[i]);return `<p style="margin:6px 0 0">${esc(v.how)}</p><div class="note">${addLine(v.add)}${stemHtml(v.s,'both')}</div>`})()}</div><button class="go" data-act="present" data-id="${x.id}" data-ctx="shared" data-stop="${i}">Present</button></div>`}).join('')+
  `<div class="acts" style="margin-top:16px"><button class="ghost" id="savecopy">Save to my plans</button></div>`;
 }
 document.addEventListener('click',e=>{if(e.target.id==='savecopy'&&shown){plans.push({...shown,picks:[...shown.picks],edits:JSON.parse(JSON.stringify(shown.edits||{})),pid:Date.now().toString(36)});store.set('plans',plans);renderSaved();toast('Saved to My stuff')}});
