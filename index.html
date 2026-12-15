@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pause Points</title>
+<meta name="claude:search" content="A distributive summarizing helper for elementary teachers. Pick a lesson type, grade band, time and grouping to get bilingual English and Spanish summarizing strategies with sentence stems, then present one to the class with a timer from a home screen of big section tiles and tabs, plan, save and share dated lesson stopping points with swappable strategies, save favorites and log what worked. Looks like a slate-blue and lavender classroom tool with teal accents and bright teal sticky-note stems; similar to a strategy picker or teacher toolkit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%235B45C9%22/%3E%3Cg%20stroke%3D%22%230E8F96%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%20fill%3D%22%233FD6D0%22%3E%3Cellipse%20cx%3D%229.6%22%20cy%3D%2221%22%20rx%3D%224.6%22%20ry%3D%225.6%22%20transform%3D%22rotate%28-28%209.6%2021%29%22/%3E%3Cellipse%20cx%3D%2217.6%22%20cy%3D%2211.6%22%20rx%3D%225%22%20ry%3D%226.2%22%20transform%3D%22rotate%28-10%2017.6%2011.6%29%22/%3E%3Cellipse%20cx%3D%2230.4%22%20cy%3D%2211.6%22%20rx%3D%225%22%20ry%3D%226.2%22%20transform%3D%22rotate%2810%2030.4%2011.6%29%22/%3E%3Cellipse%20cx%3D%2238.4%22%20cy%3D%2221%22%20rx%3D%224.6%22%20ry%3D%225.6%22%20transform%3D%22rotate%2828%2038.4%2021%29%22/%3E%3Cpath%20d%3D%22M24%2022.5c6.6%200%2012.6%205.2%2012.6%2011.1%200%204.6-3.5%207.6-7.4%207.2-2-.2-3.3-1.4-5.2-1.4s-3.2%201.2-5.2%201.4c-3.9.4-7.4-2.6-7.4-7.2%200-5.9%206-11.1%2012.6-11.1z%22/%3E%3C/g%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%239FF4EF%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.9%22%3E%3Cpath%20d%3D%22M14.8%2033.2c.2-3.9%204-7.4%209.2-7.6%22/%3E%3Cpath%20d%3D%22M14.6%209.2c.6-1.8%201.9-2.9%203.3-3%22/%3E%3Cpath%20d%3D%22M27.6%208.2c.8-1.3%202-2%203.2-1.9%22/%3E%3Cpath%20d%3D%22M6.6%2018.6c.5-1.4%201.5-2.3%202.6-2.5%22/%3E%3Cpath%20d%3D%22M35.6%2016.8c.9-.8%202-1.1%203-.9%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2231.2%22%20cy%3D%2236%22%20r%3D%221.2%22%20fill%3D%22%23E9FFFD%22%20opacity%3D%22.9%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141127);--ink:light-dark(#1e1833,#f3efff);--soft:light-dark(#5e5677,#b9b0d6);--card:light-dark(#f5f1ff,#1f1a3a);--line:light-dark(#e3dbff,#352d5c);--coral:#5B45C9;--sun:#139EA5;--note:#4FE3DA;--noteink:#063a3c;--mag:#C879FF;--pink:#E6DEFF;--deep:#2a1747}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:8px 14px;font-weight:700}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hero{background:var(--coral);color:#fff;padding:14px max(5vw,16px);position:sticky;top:0;z-index:10}
+#hero .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+#hero h1{font-size:clamp(28px,4vw,38px)}#hero h1 a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px}#hero .paw{width:1.35em;height:1.35em}
+svg{width:22px;height:22px;flex:none}
+#tabs{display:flex;gap:6px;flex-wrap:wrap}
+#tabs a{display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;text-decoration:none;padding:9px 12px;border-radius:12px;min-height:44px}
+#tabs a[aria-current=page]{background:#fff;color:var(--deep)}
+@media(max-width:700px){#tabs{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:2px}#tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;flex:1;text-align:center}}
+.view[hidden]{display:none}
+</style>
+<header id="hero">
+ <div class="wrap">
+  <h1><a href="#home"><svg class="paw" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#0E8F96" stroke-width="2.4" stroke-linejoin="round" fill="#3FD6D0"><ellipse cx="9.6" cy="21" rx="4.6" ry="5.6" transform="rotate(-28 9.6 21)"/><ellipse cx="17.6" cy="11.6" rx="5" ry="6.2" transform="rotate(-10 17.6 11.6)"/><ellipse cx="30.4" cy="11.6" rx="5" ry="6.2" transform="rotate(10 30.4 11.6)"/><ellipse cx="38.4" cy="21" rx="4.6" ry="5.6" transform="rotate(28 38.4 21)"/><path d="M24 22.5c6.6 0 12.6 5.2 12.6 11.1 0 4.6-3.5 7.6-7.4 7.2-2-.2-3.3-1.4-5.2-1.4s-3.2 1.2-5.2 1.4c-3.9.4-7.4-2.6-7.4-7.2 0-5.9 6-11.1 12.6-11.1z"/></g><g fill="none" stroke="#9FF4EF" stroke-width="1.6" stroke-linecap="round" opacity=".9"><path d="M14.8 33.2c.2-3.9 4-7.4 9.2-7.6"/><path d="M14.6 9.2c.6-1.8 1.9-2.9 3.3-3"/><path d="M27.6 8.2c.8-1.3 2-2 3.2-1.9"/><path d="M6.6 18.6c.5-1.4 1.5-2.3 2.6-2.5"/><path d="M35.6 16.8c.9-.8 2-1.1 3-.9"/></g><circle cx="31.2" cy="36" r="1.2" fill="#E9FFFD" opacity=".9"/></svg>Pause Points</a></h1>
+  <nav id="tabs" aria-label="Sections"><a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Home</span></a><a href="#find" data-v="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg><span>Find</span></a><a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16M8 15h2"/></svg><span>Plan</span></a><a href="#week" data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg><span>This week</span></a><a href="#mine" data-v="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.17 3.24 1.18-6.87L2 9.26l6.9-1 3.1-6.26 3.1 6.26 6.9 1-5 4.86 1.18 6.87z"/></svg><span>My stuff</span></a><a href="#all" data-v="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01"/></svg><span>All</span></a></nav>
+ </div>
+</header>
+
+<style>
+#home{min-height:70vh}
+#home h2{font-size:clamp(30px,4.5vw,46px);max-width:18ch}
+#home .lede{font-size:18px;color:var(--soft);max-width:58ch;margin:12px 0 26px}
+#tip{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--note);color:var(--noteink);border-radius:14px;padding:12px 16px;margin-bottom:24px;font-weight:700}
+#tip[hidden]{display:none}#tip button{background:var(--noteink);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.tile{display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-3px);border-color:var(--coral)}
+.tile .ic{width:56px;height:56px;border-radius:16px;background:var(--coral);color:#fff;display:grid;place-items:center}
+.tile .ic svg{width:30px;height:30px}
+.tile:first-child{background:var(--coral);color:#fff;border-color:var(--coral)}.tile:first-child .ic{background:#fff;color:var(--coral)}.tile:first-child span{color:#fff}
+.tile b{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;line-height:1.1}
+.tile span{color:var(--soft)}
+</style>
+<main>
+<section id="home" class="band view" data-view="home">
+ <div class="wrap">
+  <div id="tip" hidden><span>New here? Start with “Find a strategy.” Tap the star on any idea to save it for later.</span><button id="tipx">Got it</button></div>
+  <h2>Quick summarizing stops for any lesson</h2>
+  <p class="lede">Distributive summarizing ideas with stems in English and Spanish, ready to put on the board. What would you like to do?</p>
+  <div class="tiles"><a class="tile" href="#find"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg></div><b>Find a strategy</b><span>What are you teaching today? Get ideas in seconds.</span></a><a class="tile" href="#plan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16M8 15h2"/></svg></div><b>Plan my stops</b><span>Chunk a lesson, swap stops, and save it by date.</span></a><a class="tile" href="#week"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg></div><b>Strategy of the week</b><span>One fresh idea to try this week.</span></a><a class="tile" href="#mine"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17.75l-6.17 3.24 1.18-6.87L2 9.26l6.9-1 3.1-6.26 3.1 6.26 6.9 1-5 4.86 1.18 6.87z"/></svg></div><b>My stuff</b><span>Favorites, saved plans, and what you’ve tried.</span></a><a class="tile" href="#all"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01"/></svg></div><b>All strategies</b><span>Browse and search every strategy.</span></a></div>
+ </div>
+</section>
+
+<style>
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.head h2{font-size:clamp(26px,3.4vw,36px)}
+.head p{margin:4px 0 0;color:var(--soft)}
+.go{background:var(--coral);color:#fff}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px 16px;background:var(--pink);color:var(--deep);border-radius:18px;padding:16px;margin-bottom:24px}
+.pick label{display:grid;gap:6px;font-weight:800;font-size:15px}
+.pick select{width:100%;min-height:48px;border-radius:12px;border:0;background:#fff;color:var(--deep);padding:8px 12px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h3{font-size:22px}
+.sub{margin:-8px 0 0;color:var(--soft);font-weight:700}
+.time{flex:none;background:var(--mag);color:var(--deep);border-radius:99px;padding:2px 10px;font-weight:800;font-size:14px}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:start}
+.card p{margin:0}
+.note{background:var(--note);color:var(--noteink);border-radius:4px 4px 14px 4px;padding:12px 14px;box-shadow:0 2px 0 rgba(0,0,0,.08);transform:rotate(-.6deg)}
+.note div{padding:3px 0}.note .es{opacity:.8;font-style:italic}
+.more summary{cursor:pointer;font-weight:800;color:var(--coral);min-height:32px}
+.more p{margin-top:8px}
+.meta{font-size:14px;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;align-items:center}
+.acts .go{flex:1 1 auto}
+.ib{width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;color:var(--coral);border:2px solid var(--line)}
+.ib[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}.ib[aria-pressed=true] svg{fill:currentColor}
+.star[aria-pressed=true]{background:var(--pink);color:var(--deep);border-color:var(--pink)}
+.empty{padding:20px;border:2px dashed var(--line);border-radius:16px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:40}
+#toast[hidden]{display:none}
+</style>
+<section id="find" class="band view" data-view="find" hidden>
+ <div class="wrap">
+  <div class="head"><div><h2>Find a strategy</h2><p>Tell it what you're teaching. Ideas update as you choose.</p></div></div>
+  <div class="pick" id="pick"></div>
+  <div class="head">
+   <div><h3 id="rtitle" style="font-size:24px">Ideas for your lesson</h3><p id="rsub"></p></div>
+   <button class="go" id="shuffle">Show me different ones</button>
+  </div>
+  <div class="cards" id="results"></div>
+ </div>
+</section>
+
+<style>
+
+.prow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px}
+.prow label{font-weight:800}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.track{position:relative;height:56px;margin:10px 0 28px}
+.bar{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:99px;background:var(--line)}
+.fill{position:absolute;left:0;top:22px;height:12px;border-radius:99px;background:var(--coral)}
+.pin{position:absolute;top:8px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--sun);color:#fff;display:grid;place-items:center;font-weight:800;border:3px solid var(--bg)}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:-22px;margin-bottom:18px}
+.stops{display:grid;gap:10px}
+.stop{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stop .n{width:36px;height:36px;border-radius:50%;background:var(--sun);color:#fff;display:grid;place-items:center;font-weight:800}
+.stop b{display:block}.stop span{color:var(--soft);font-size:14px}
+@media(max-width:560px){.stop{grid-template-columns:auto minmax(0,1fr) auto}.stop .go{grid-column:1/-1}}
+.save{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;margin-top:22px;padding:16px;border-radius:16px;background:var(--bg);border:2px dashed var(--mag)}
+.save label{display:grid;gap:6px;font-weight:800}
+.save input{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.saved{display:grid;gap:8px;margin-top:14px}
+.sp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.sp b{display:block}.sp span{color:var(--soft);font-size:14px}
+.sp .acts{margin:0}
+h3.sm{font-size:22px;margin-top:28px}
+</style>
+<section id="plan" class="band view" data-view="plan" hidden>
+ <div class="wrap">
+  <div class="head"><div><h2>Plan my stops</h2><p>Chunk your lesson and get a different strategy at each pause. Stops come about every <span id="every">8</span> minutes for this grade band.</p></div></div>
+  <div class="prow">
+   <label for="len">Lesson length</label>
+   <select id="len"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select>
+   <span>minutes</span>
+   <button class="ghost" id="replan">New mix for all stops</button>
+  </div>
+  <div class="track" id="track"></div>
+  <div class="ends"><span>Start</span><span id="endlbl">30 min</span></div>
+  <div class="stops" id="stops"></div>
+  <form class="save" id="saveform">
+   <label for="pdate">Date I'll use it<input type="date" id="pdate" required></label>
+   <label for="psubj">Subject or lesson<input type="text" id="psubj" placeholder="Science: water cycle" required></label>
+   <button class="go" type="submit" id="psave">Save this plan</button>
+  </form>
+  <p class="meta" id="savemsg" aria-live="polite"></p>
+  <h3 class="sm">My saved plans</h3>
+  <div class="saved" id="saved"></div>
+ </div>
+</section>
+
+<style>
+#week .wk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:760px){#week .wk{grid-template-columns:1fr}}
+#week{background:var(--pink);color:var(--deep)}#week .meta{color:#4a3566}#week .ghost{color:var(--deep);border-color:rgba(42,23,71,.3)}
+#week .big{font-size:clamp(30px,4.5vw,46px)}
+#week .es2{color:#6a3fb0;font-family:Fredoka,sans-serif;font-size:22px;margin:6px 0 14px}
+#week .note{font-size:18px;padding:18px 20px}
+.kick{font-weight:800;color:#6a3fb0;margin-bottom:8px}
+</style>
+<section id="week" class="band view" data-view="week" hidden>
+ <div class="wrap wk" id="weekbox"></div>
+</section>
+
+<style>
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.two h3{font-size:24px;margin-bottom:12px}
+.favs{display:grid;gap:8px}
+.fav{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;font-weight:700}
+.stats{display:flex;gap:28px;margin-bottom:14px;flex-wrap:wrap}
+.stats b{display:block;font-family:Fredoka,sans-serif;font-size:40px;color:var(--coral);line-height:1}
+.stats span{color:var(--soft);font-size:14px}
+.lrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.lrow i{display:block;height:14px;border-radius:99px;background:var(--coral)}
+.lrow em{font-style:normal;text-align:end;font-weight:800}
+</style>
+<section id="mine" class="band view" data-view="mine" hidden>
+ <div class="wrap">
+  <div class="head"><div><h2>My stuff</h2><p>Saved on this device. Tap the check mark on any strategy after you use it to build your record.</p></div></div>
+  <div class="two">
+   <div><h3>Favorites</h3><div class="favs" id="favs"></div><h3 style="margin-top:28px">Saved plans</h3><div class="saved" id="saved2"></div></div>
+   <div><h3>What I've tried</h3><div id="log"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#all input{width:min(100%,420px);min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:18px}
+.list{align-items:start}
+.item{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.item summary{cursor:pointer;list-style:none;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:44px}
+.item summary::-webkit-details-marker{display:none}
+.item summary::after{content:'+';grid-column:2;grid-row:1/3;width:32px;height:32px;border-radius:50%;background:var(--mag);color:var(--deep);display:grid;place-items:center;font-weight:800;font-size:20px}
+.item[open] summary::after{content:'–'}
+.item .body{padding:0 14px 14px;display:grid;gap:10px}
+.item b{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px}
+.item .meta{margin:0}
+.item .acts button{min-height:40px;padding:6px 12px;font-size:15px}
+footer{color:var(--soft);font-size:14px}
+</style>
+<section id="all" class="band view" data-view="all" hidden>
+ <div class="wrap">
+  <div class="head"><div><h2>All strategies</h2><p id="count"></p></div></div>
+  <label for="q" class="meta">Search strategies</label><br>
+  <div class="prow" style="margin:0"><input id="q" type="search" placeholder="Try “partner”, “math” or “dibujo”"><button class="ghost" id="expand">Open all</button></div>
+  <div class="list" id="list"></div>
+ </div>
+</section>
+<style>
+#shared .sh{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+#shared .kick{color:var(--sun)}
+#shared h2{font-size:clamp(30px,4.5vw,46px)}
+#shared .when{font-size:18px;color:var(--soft);margin:6px 0 18px}
+.sstop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.sstop .n{width:44px;height:44px;border-radius:50%;background:var(--sun);color:#fff;display:grid;place-items:center;font-weight:800}
+.sstop h3{font-size:22px}.sstop .es{color:var(--soft);font-weight:700}
+.sstop .note{margin-top:8px}
+@media(max-width:560px){.sstop{grid-template-columns:auto minmax(0,1fr)}.sstop .go{grid-column:1/-1}}
+.howto{margin-top:18px;background:var(--pink);color:var(--deep);border-radius:14px;padding:14px 16px}
+.howto ol{margin:8px 0 0;padding-left:1.3em}
+</style>
+<section id="shared" class="band view" data-view="shared" hidden>
+ <div class="wrap">
+  <div class="sh" id="sharebox"></div>
+  <div class="howto" id="howto">
+   <b>How to put this plan in your slides</b>
+   <ol>
+    <li>At the top of this page, open <b>Share</b> and make sure the people you want can view Pause Points.</li>
+    <li>Choose <b>Copy link</b>. While this plan is showing, the link opens straight to it.</li>
+    <li>Paste the link in your slide as a button or text link. You can also take a screenshot of the plan above.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+</main>
+<div id="toast" hidden role="status"></div>
+<footer class="band"><div class="wrap">Pause Points · a distributive summarizing hub · favorites and logs stay in this browser.</div></footer>
+
+<style>
+#pres{position:fixed;inset:0;background:var(--deep);color:#fff;z-index:20;overflow:auto;padding:max(4vw,16px)}
+#pres[hidden]{display:none}
+#pres .in{max-width:1100px;margin:0 auto;display:grid;gap:22px}
+#pres h2{font-size:clamp(40px,7vw,80px)}
+#pres .es{color:var(--note);font-family:Fredoka,sans-serif;font-size:clamp(22px,3.4vw,36px)}
+#pres .how{font-size:clamp(20px,2.6vw,28px);max-width:50ch}
+#pres .note{font-size:clamp(20px,2.8vw,32px);padding:20px 26px;transform:none}
+#clock{font-family:Fredoka,sans-serif;font-size:clamp(64px,12vw,140px);line-height:1;color:#4fd3d9}
+#clock.done{color:var(--pink)}
+.pbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pbar button{background:#fff;color:var(--deep)}
+.pbar .go{background:var(--sun);color:#fff}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
+#modal[hidden]{display:none}
+#modal .box{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;max-width:420px;width:100%;display:grid;gap:12px}
+#modal .acts button{flex:1}
+</style>
+<div id="pres" hidden role="dialog" aria-modal="true" aria-label="Present strategy">
+ <div class="in">
+  <div class="pbar"><button id="pclose">Close</button><button id="pfull">Full screen</button></div>
+  <div><h2 id="pname"></h2><div class="es" id="pes"></div></div>
+  <p class="how" id="phow"></p>
+  <div class="note" id="pstems"></div>
+  <div class="pbar"><div id="clock">1:00</div><button class="go" id="pstart">Start</button><button id="preset">Reset</button><button id="padd">+30 sec</button></div>
+ </div>
+</div>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+ <div class="box"><h3 id="mtitle">How did it go?</h3><p id="mname" class="meta"></p>
+ <div class="acts"><button class="go" id="mgood">Worked well</button><button class="ghost" id="mmeh">Needs tweaks</button></div>
+ <button class="ghost" id="mcancel">Cancel</button></div>
+</div>
+
+<script>
+{
+const S=[
+{id:'turn',en:'Turn & Talk',es:'Habla con tu compañero',t:'read direct video science math text',m:1,g:'partner',gr:'k1 23 45',how:'Partners face each other and take turns: Partner A talks for 30 seconds, then Partner B.',mat:'None',why:'Fast, every student talks, and it works in any lesson.',s:[['The most important part so far is…','Lo más importante hasta ahora es…'],['I learned that…','Aprendí que…']]},
+{id:'321',en:'3-2-1',es:'3-2-1',t:'direct video science text',m:5,g:'solo',gr:'23 45',how:'Students jot 3 things they learned, 2 things they found interesting, and 1 question they still have.',mat:'Paper or notebook',why:'Combines recall with a question to carry into the next chunk.',s:[['One thing I learned is…','Una cosa que aprendí es…'],['I found it interesting that…','Me pareció interesante que…'],['I still wonder…','Todavía me pregunto…']]},
+{id:'sketch',en:'Stop & Sketch',es:'Para y dibuja',t:'read science video direct text',m:3,g:'solo',gr:'k1 23 45',how:'Students quickly draw the big idea of the last chunk, then label it with 2–3 words.',mat:'Paper, whiteboards or notebooks',why:'Every student, including emerging bilinguals, can show understanding without heavy writing.',s:[['My drawing shows…','Mi dibujo muestra…'],['This part is important because…','Esta parte es importante porque…']]},
+{id:'board',en:'Whiteboard Flash',es:'Pizarra rápida',t:'read direct video science math text',m:1,g:'solo whole',gr:'k1 23 45',how:'Ask one summary question. Students write a word or sentence and hold up their boards on your count of 3.',mat:'Mini whiteboards and markers',why:'You see every student\'s thinking at once and can reteach on the spot.',s:[['The main idea is…','La idea principal es…'],['In one word: …','En una palabra: …']]},
+{id:'oneword',en:'One-Word Summary',es:'Resumen en una palabra',t:'read direct video text science',m:3,g:'solo partner',gr:'23 45',how:'Each student picks the one word that best sums up the chunk, then tells a partner why.',mat:'None',why:'Students have to find the core idea and justify it.',s:[['My word is ___ because…','Mi palabra es ___ porque…']]},
+{id:'swbst',en:'Somebody Wanted But So Then',es:'Alguien quería, pero…',t:'read text',m:5,g:'solo partner',gr:'23 45',how:'Retell the story so far in five parts: Somebody, Wanted, But, So, Then.',mat:'Optional SWBST chart',why:'A clear structure for summarizing a story in order.',s:[['Somebody… wanted… but… so… then…','Alguien… quería… pero… así que… entonces…']]},
+{id:'tps',en:'Think-Pair-Share',es:'Piensa, comparte en pareja, comparte',t:'read direct video science math text',m:3,g:'partner whole',gr:'k1 23 45',how:'Give 20 seconds of silent think time, partners share, then call on 2–3 pairs to share with the class.',mat:'None',why:'Think time means more students are ready to answer.',s:[['I think… because…','Pienso que… porque…'],['My partner said…','Mi compañero/a dijo…']]},
+{id:'fist',en:'Fist to Five + Why',es:'Puño a cinco + por qué',t:'direct math science video',m:1,g:'whole',gr:'k1 23 45',how:'Students show 0–5 fingers for how well they could explain the last part, then a few explain their number.',mat:'None',why:'A 30-second check that tells you whether to move on or reteach.',s:[['I\'m a ___ because…','Soy un ___ porque…'],['I could explain…','Yo podría explicar…']]},
+{id:'elbow',en:'Teach Your Elbow Partner',es:'Enséñale a tu compañero',t:'direct math science video',m:3,g:'partner',gr:'k1 23 45',how:'Partner A re-teaches the last chunk to Partner B in their own words. Switch roles at the next stop.',mat:'None',why:'Explaining to someone else is one of the strongest ways to lock in learning.',s:[['First you…, then you…','Primero…, luego…'],['The key thing to remember is…','Lo clave para recordar es…']]},
+{id:'hashtag',en:'Hashtag Summary',es:'Resumen con hashtag',t:'read video text direct',m:3,g:'solo group',gr:'23 45',how:'Students write a hashtag that captures the chunk (#WaterCycleMagic) and one sentence explaining it.',mat:'Sticky notes or paper',why:'Short and fun, but it takes real synthesis.',s:[['My hashtag is ___ because…','Mi hashtag es ___ porque…']]},
+{id:'muddy',en:'Muddiest Point',es:'El punto más confuso',t:'direct math science video text',m:1,g:'solo',gr:'23 45',how:'Students write or say the one part that is still confusing. Sort quickly and address the most common one.',mat:'Index cards or sticky notes',why:'Brings misconceptions out before they stack up.',s:[['I\'m still confused about…','Todavía tengo dudas sobre…'],['I\'m not sure why…','No estoy seguro/a de por qué…']]},
+{id:'predict',en:'Predict & Confirm',es:'Predice y confirma',t:'read science video',m:3,g:'partner whole',gr:'k1 23 45',how:'Before the next chunk, partners predict what will happen. At the next stop they confirm or revise.',mat:'None',why:'Links the chunks so students summarize backward and forward.',s:[['I predict… because…','Predigo que… porque…'],['My prediction was right / needs changing because…','Mi predicción fue correcta / hay que cambiarla porque…']]},
+{id:'explain',en:'Explain the Step',es:'Explica el paso',t:'math',m:3,g:'partner',gr:'k1 23 45',how:'Pause after a step. Partners explain what was just done and why, using sequence words.',mat:'Work shown on the board',why:'Moves math from copying steps to understanding them.',s:[['First we… because…','Primero… porque…'],['The next step is… so that…','El siguiente paso es… para que…']]},
+{id:'headline',en:'Write the Headline',es:'Escribe el titular',t:'read text video science',m:3,g:'solo group',gr:'23 45',how:'Students write a newspaper headline for the chunk: 3–7 words that capture the big idea.',mat:'Paper or whiteboards',why:'A short format that still asks for high-level thinking.',s:[['My headline is… because…','Mi titular es… porque…']]},
+{id:'body',en:'Show Me with Your Body',es:'Muéstramelo con el cuerpo',t:'read direct video science',m:1,g:'whole',gr:'k1 23',how:'Call out a key idea or word. Students act it out or make a gesture together, then say it aloud.',mat:'None',why:'Movement and gesture help young learners and language learners remember.',s:[['This shows…','Esto muestra…'],['___ means…','___ significa…']]},
+{id:'chain',en:'Pass the Summary',es:'Resumen en cadena',t:'read text video science',m:5,g:'group',gr:'23 45',how:'In table groups, each student adds one sentence to a shared summary, going around until it is complete.',mat:'One paper per group',why:'Everyone contributes, and the group builds a full summary together.',s:[['Next, …','Después, …'],['Also, …','También, …']]},
+{id:'sticky',en:'Sticky Note Stop',es:'Pausa con notita',t:'read direct video science math text',m:3,g:'solo',gr:'23 45',how:'Students write the gist of the chunk on a sticky note and post it on a class chart.',mat:'Sticky notes, chart paper',why:'A visible record you can scan in seconds and come back to later.',s:[['The gist is…','Lo esencial es…']]},
+{id:'whisper',en:'Whisper to Your Hand',es:'Susúrrale a tu mano',t:'read direct video science math text',m:1,g:'solo partner',gr:'k1',how:'Students whisper what they learned into a cupped hand, then “toss” it to a partner and share it.',mat:'None',why:'A playful rehearsal so the youngest learners have their words ready.',s:[['I learned…','Aprendí…'],['My favorite part was…','Mi parte favorita fue…']]},
+{id:'fnl',en:'First, Next, Last',es:'Primero, después, al final',t:'read science math video',m:3,g:'partner',gr:'k1 23',how:'Students retell on their fingers: first, next, last. Partners check each other\'s order.',mat:'None',why:'Sequencing is the foundation of summarizing in K–3.',s:[['First…, next…, last…','Primero…, después…, al final…']]},
+{id:'give',en:'Give One, Get One',es:'Da uno, recibe uno',t:'direct text video science',m:5,g:'whole group',gr:'23 45',how:'Students write one idea, then walk and trade: give an idea and get an idea from three classmates.',mat:'Paper with 4 boxes',why:'Students move and hear several summaries.',s:[['One idea I have is…','Una idea que tengo es…'],['I got this idea from…','Esta idea me la dio…']]},
+{id:'connect',en:'Connect It',es:'Conéctalo',t:'read direct video science math text',m:3,g:'partner solo',gr:'k1 23 45',how:'Students connect the chunk to something they already know: another book, a past lesson, or their own life.',mat:'None',why:'Connections deepen understanding and memory.',s:[['This connects to ___ because…','Esto se conecta con ___ porque…'],['This reminds me of…','Esto me recuerda a…']]},
+{id:'quiz',en:'Quiz Your Partner',es:'Pregúntale a tu compañero',t:'direct text video science',m:3,g:'partner',gr:'23 45',how:'Each student writes one question about the chunk. Partners swap and answer.',mat:'Index cards',why:'Writing a good question takes real understanding.',s:[['My question is…','Mi pregunta es…'],['The answer is… because…','La respuesta es… porque…']]},
+{id:'vocab',en:'Vocabulary Snapshot',es:'Vocabulario clave',t:'read direct video science math text',m:3,g:'solo partner',gr:'23 45',how:'Post 2–3 key words. Students say or write a one-sentence summary that uses at least two of them.',mat:'Key words posted',why:'Builds academic vocabulary in both languages.',s:[['I used ___ and ___ to say…','Usé ___ y ___ para decir…']]},
+{id:'stand',en:'Stand Up, Hand Up, Pair Up',es:'De pie, mano arriba, en pareja',t:'read direct video science math text',m:3,g:'partner whole',gr:'k1 23 45',how:'Students stand, raise a hand, and high-five the nearest classmate to pair up. They share, then sit.',mat:'None',why:'A movement break and a summary in one.',s:[['Something I learned is…','Algo que aprendí es…'],['What did you learn?','¿Qué aprendiste tú?']]}
+];
+const byId=Object.fromEntries(S.map(x=>[x.id,x]));
+const OPT={
+ type:{label:'What are you teaching?',o:[['read','Read-aloud'],['direct','Mini-lesson'],['video','Video'],['science','Science investigation'],['math','Math problem solving'],['text','Content reading']]},
+ grade:{label:'Grade band',o:[['k1','K–1'],['23','2–3'],['45','4–5']]},
+ time:{label:'Time per stop',o:[['1','1 min'],['3','2–3 min'],['5','5 min']]},
+ group:{label:'Grouping',o:[['solo','Solo'],['partner','Partners'],['group','Table groups'],['whole','Whole class']]},
+ lang:{label:'Language',o:[['en','English'],['es','Español'],['both','Both / Ambos']]}
+};
+const store={get(k,d){try{const v=localStorage.getItem('pp.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pp.'+k,JSON.stringify(v))}catch(e){}}};
+const sel=Object.assign({type:'read',grade:'23',time:'3',group:'partner',lang:'both'},store.get('sel',{}));
+let favs=store.get('fav',[]),log=store.get('log',[]),offset=0,planSeed=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const nm=x=>sel.lang==='es'?x.es:x.en;
+const sub=x=>sel.lang==='both'&&x.es!==x.en?`<p class="sub">${esc(x.es)}</p>`:'';
+const stems=x=>x.s.map(([e,s])=>sel.lang==='en'?`<div>${esc(e)}</div>`:sel.lang==='es'?`<div>${esc(s)}</div>`:`<div>${esc(e)}</div><div class="es">${esc(s)}</div>`).join('');
+const tlabel=m=>m===1?'1 min':m===3?'2–3 min':'5 min';
+
+function renderPick(){
+ $('pick').innerHTML=Object.entries(OPT).map(([k,v])=>`<label for="sel-${k}">${v.label}<select id="sel-${k}" data-k="${k}">${v.o.map(([val,l])=>`<option value="${val}"${sel[k]===val?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');
+}
+$('pick').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;sel[k]=e.target.value;store.set('sel',sel);offset=0;renderResults();renderPlan();renderMine();renderList();renderWeek()});
+function hash(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function pool(){
+ const t=+sel.time;
+ let p=S.filter(x=>x.t.includes(sel.type)&&x.gr.includes(sel.grade));
+ return p.map(x=>({x,sc:(x.m===t?4:x.m<t?2:0)+(x.g.includes(sel.group)?3:0)+(hash(x.id+sel.type+sel.grade)%100)/100})).sort((a,b)=>b.sc-a.sc).map(o=>o.x);
+}
+const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const STAR=SV('<path d="M12 17.75l-6.17 3.24 1.18-6.87L2 9.26l6.9-1 3.1-6.26 3.1 6.26 6.9 1-5 4.86 1.18 6.87z"/>'),CHECK=SV('<path d="M5 12l5 5L20 7"/>');
+function iconBtns(x){const f=favs.includes(x.id);return `<button class="ib" data-act="fav" data-id="${x.id}" aria-pressed="${f}" aria-label="${f?'Remove from':'Save to'} favorites" title="${f?'Saved':'Save'}">${STAR}</button><button class="ib" data-act="log" data-id="${x.id}" aria-label="I tried it" title="I tried it">${CHECK}</button>`}
+function card(x){
+ return `<article class="card"><div class="top"><h3>${esc(nm(x))}</h3><span class="time">${tlabel(x.m)}</span></div>${sub(x)}<div class="note">${stems(x)}</div><details class="more"><summary>How to run it</summary><p>${esc(x.how)}</p><p class="meta"><b>Materials:</b> ${esc(x.mat)}</p><p class="meta">${esc(x.why)}</p></details><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button>${iconBtns(x)}</div></article>`;
+}
+function renderResults(){
+ const p=pool(),n=Math.min(4,p.length),out=[];
+ for(let i=0;i<n;i++)out.push(p[(offset+i)%p.length]);
+ const lab=k=>OPT[k].o.find(o=>o[0]===sel[k])[1];
+ $('rsub').textContent=`${lab('type')} · ${lab('grade')} · ${lab('time')} · ${lab('group')} — ${p.length} strategies match`;
+ $('results').innerHTML=n?out.map(card).join(''):'<div class="empty">No matches for this mix. Try a different grade band or lesson type.</div>';
+ $('shuffle').hidden=p.length<=4;
+}
+let plan={len:30,picks:[]};
+function marksFor(len){const every=sel.grade==='k1'?7:sel.grade==='23'?8:10,m=[];for(let t=every;t<=len-3;t+=every)m.push(t);return m}
+function freshPicks(n){const p=pool();return Array.from({length:n},(_,i)=>p[(i*2+planSeed)%p.length].id)}
+function renderPlan(){
+ const len=+$('len').value,every=sel.grade==='k1'?7:sel.grade==='23'?8:10;
+ $('every').textContent=every;$('endlbl').textContent=len+' min';
+ const marks=marksFor(len);
+ if(plan.len!==len||plan.picks.length!==marks.length||plan.picks.some(id=>!byId[id])){plan={len,picks:freshPicks(marks.length)}}
+ $('track').innerHTML=`<div class="bar"></div><div class="fill" style="width:100%"></div>`+marks.map((m,i)=>`<div class="pin" style="left:${m/len*100}%" title="Minute ${m}">${i+1}</div>`).join('');
+ $('stops').innerHTML=marks.length?marks.map((m,i)=>{const x=byId[plan.picks[i]];return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${m}: ${esc(nm(x))}</b><span>${tlabel(x.m)} · ${esc(x.how)}</span></div><button class="ghost" data-act="swap" data-i="${i}" aria-label="Swap stop ${i+1}">Swap</button><button class="go" data-act="present" data-id="${x.id}">Present</button></div>`}).join(''):'<div class="empty">This lesson is short enough for one stop at the end.</div>';
+}
+function swap(i){const p=pool().map(x=>x.id),cur=plan.picks[i],avail=p.filter(id=>!plan.picks.includes(id));const list=avail.length?avail:p.filter(id=>id!==cur);if(!list.length)return;const at=(list.indexOf(cur)+1+Math.floor(Math.random()*list.length))%list.length;plan.picks[i]=list[at];renderPlan()}
+const fmtDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let plans=store.get('plans',[]),confirmDel=null;
+function renderSaved(){
+ const list=[...plans].sort((a,b)=>a.date.localeCompare(b.date));
+ const html=list.length?list.map(p=>`<div class="sp"><div><b>${esc(fmtDate(p.date))} · ${esc(p.subj)}</b><span>${p.len} min · ${p.picks.length} stops: ${p.picks.map(id=>esc(byId[id]?byId[id].en:id)).join(', ')}</span></div><div class="acts"><button class="go" data-act="open" data-pid="${p.pid}">Open</button><button class="ghost" data-act="share" data-pid="${p.pid}">Share</button><button class="ghost" data-act="del" data-pid="${p.pid}">${confirmDel===p.pid?'Delete for sure?':'Delete'}</button></div></div>`).join(''):'<div class="empty">No saved plans yet. Pick a date and subject above, then save.</div>';
+ $('saved').innerHTML=html;$('saved2').innerHTML=html;
+}
+function renderWeek(){
+ const d=new Date(),days=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5),x=S[Math.floor((days+3)/7)%S.length];
+ $('weekbox').innerHTML=`<div><div class="kick">Strategy of the week</div><h2 class="big">${esc(x.en)}</h2><div class="es2">${esc(x.es)}</div><p>${esc(x.how)}</p><p class="meta">${esc(x.why)} · ${tlabel(x.m)} · Materials: ${esc(x.mat)}</p><div class="acts" style="margin-top:14px"><button class="go" data-act="present" data-id="${x.id}">Present it</button><button class="ghost star" data-act="fav" data-id="${x.id}" aria-pressed="${favs.includes(x.id)}">${favs.includes(x.id)?'★ Saved':'☆ Save'}</button></div></div><div class="note">${x.s.map(([e,s])=>`<div>${esc(e)}</div><div class="es">${esc(s)}</div>`).join('')}</div>`;
+}
+function renderMine(){
+ $('favs').innerHTML=favs.length?favs.filter(id=>byId[id]).map(id=>`<div class="fav"><span>${esc(nm(byId[id]))}</span><span class="acts" style="margin:0"><button class="go" data-act="present" data-id="${id}">Present</button><button class="ghost" data-act="fav" data-id="${id}" aria-label="Remove">Remove</button></span></div>`).join(''):'<div class="empty">Tap ☆ Save on any strategy to keep your go-to list here.</div>';
+ if(!log.length){$('log').innerHTML='<div class="empty">Nothing logged yet. After you use a strategy, tap “I tried it” and rate it. Your tally shows up here, handy for your growth plan.</div>';return}
+ const good=log.filter(l=>l.r==='good').length,cnt={};log.forEach(l=>cnt[l.id]=(cnt[l.id]||0)+1);
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top[0][1];
+ $('log').innerHTML=`<div class="stats"><div><b>${log.length}</b><span>times tried</span></div><div><b>${Object.keys(cnt).length}</b><span>different strategies</span></div><div><b>${Math.round(good/log.length*100)}%</b><span>worked well</span></div></div>`+top.map(([id,c])=>`<div class="lrow"><span>${esc(byId[id]?byId[id].en:id)}</span><i style="width:${c/mx*100}%"></i><em>${c}</em></div>`).join('')+`<div class="acts" style="margin-top:14px"><button class="go" id="copylog">Copy summary</button><button class="ghost" id="undolog">Undo last entry</button></div>`;
+}
+function renderList(){
+ const was=new Set([...document.querySelectorAll('#list details[open]')].map(d=>d.dataset.id));
+ const q=$('q').value.trim().toLowerCase();
+ const r=S.filter(x=>!q||[x.en,x.es,x.how,x.g,x.mat].join(' ').toLowerCase().includes(q)||x.s.flat().join(' ').toLowerCase().includes(q));
+ $('count').textContent=`${S.length} strategies, each with English and Spanish stems. Showing ${r.length}.`;
+ $('list').innerHTML=r.map(x=>`<details class="item" data-id="${x.id}"${was.has(x.id)?' open':''}><summary><b>${esc(x.en)}</b><span class="meta">${esc(x.es)} · ${tlabel(x.m)}</span></summary><div class="body"><p>${esc(x.how)}</p><div class="note">${stems(x)}</div><p class="meta"><b>Materials:</b> ${esc(x.mat)} · <b>Grouping:</b> ${esc(x.g.replace(' ',', '))}</p><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button>${iconBtns(x)}</div></div></details>`).join('')||'<div class="empty">No strategies match that search.</div>';
+}
+function all(){renderPick();renderResults();renderPlan();renderSaved();renderWeek();renderMine();renderList()}
+
+let left=60,start=60,tick=null;
+function showClock(){const m=Math.floor(left/60),s=left%60;$('clock').textContent=left<=0?"Time's up!":`${m}:${String(s).padStart(2,'0')}`;$('clock').classList.toggle('done',left<=0)}
+function stop(){clearInterval(tick);tick=null;$('pstart').textContent='Start'}
+function present(id){
+ const x=byId[id];if(!x)return;
+ $('pname').textContent=sel.lang==='es'?x.es:x.en;
+ $('pes').textContent=sel.lang==='both'&&x.es!==x.en?x.es:'';
+ $('phow').textContent=x.how;$('pstems').innerHTML=stems(x);
+ stop();start=left=x.m===3?150:x.m*60;showClock();$('pres').hidden=false;$('pclose').focus();
+}
+let logId=null;
+function copy(text,btn){
+ const done=()=>{const o=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=o,1500)};
+ try{navigator.clipboard.writeText(text).then(done,()=>fallback())}catch(e){fallback()}
+ function fallback(){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const id=b.dataset.id,a=b.dataset.act;
+ if(a==='present')present(id);
+ if(a==='swap')swap(+b.dataset.i);
+ if(a==='fav'){const on=!favs.includes(id);toast(on?'Saved to My stuff':'Removed from favorites');favs=on?[...favs,id]:favs.filter(f=>f!==id);store.set('fav',favs);renderResults();renderWeek();renderMine();renderList()}
+ if(a==='log'){logId=id;$('mname').textContent=byId[id].en+' · '+byId[id].es;$('modal').hidden=false;$('mgood').focus()}
+});
+$('shuffle').onclick=()=>{offset+=4;renderResults()};
+$('len').onchange=renderPlan;
+$('replan').onclick=()=>{planSeed++;plan.picks=[];renderPlan()};
+$('pdate').value=today();
+$('saveform').addEventListener('submit',e=>{
+ e.preventDefault();const subj=$('psubj').value.trim(),date=$('pdate').value;if(!subj||!date)return;
+ plans.push({pid:Date.now().toString(36),date,subj,len:plan.len,type:sel.type,grade:sel.grade,picks:[...plan.picks]});store.set('plans',plans);
+ $('savemsg').textContent=`Saved “${subj}” for ${fmtDate(date)}.`;$('psubj').value='';renderSaved();
+});
+const onSaved=e=>{
+ const b=e.target.closest('[data-pid]');if(!b)return;const p=plans.find(x=>x.pid===b.dataset.pid);if(!p)return;
+ if(b.dataset.act==='open'){sel.type=p.type;sel.grade=p.grade;store.set('sel',sel);$('len').value=p.len;plan={len:p.len,picks:[...p.picks]};renderPick();renderResults();renderPlan();$('savemsg').textContent=`Opened “${p.subj}” (${fmtDate(p.date)}). Swap stops, then save again to keep changes.`;location.hash='plan'}
+ if(b.dataset.act==='share'){location.hash=planCode(p)}
+ if(b.dataset.act==='del'){if(confirmDel===p.pid){plans=plans.filter(x=>x!==p);store.set('plans',plans);confirmDel=null}else confirmDel=p.pid;renderSaved()}
+};$('saved').addEventListener('click',onSaved);$('saved2').addEventListener('click',onSaved);
+$('expand').onclick=e=>{const ds=[...document.querySelectorAll('#list details')],open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);e.currentTarget.textContent=open?'Close all':'Open all'};
+$('q').oninput=renderList;
+$('log').addEventListener('click',e=>{
+ if(e.target.id==='undolog'){log.pop();store.set('log',log);renderMine()}
+ if(e.target.id==='copylog'){
+  const cnt={};log.forEach(l=>cnt[l.id]=(cnt[l.id]||0)+1);
+  const good=log.filter(l=>l.r==='good').length;
+  const t=`Distributive summarizing log: ${log.length} uses of ${Object.keys(cnt).length} strategies; ${good} rated "worked well".\n`+Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`- ${byId[id]?byId[id].en:id}: ${c}`).join('\n')+`\nFirst entry: ${log[0].d} · Latest: ${log[log.length-1].d}`;
+  copy(t,e.target);
+ }
+});
+function rate(r){const d=new Date();log.push({id:logId,r,d:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`});store.set('log',log);$('modal').hidden=true;toast('Logged. See it in My stuff');renderMine()}
+$('mgood').onclick=()=>rate('good');$('mmeh').onclick=()=>rate('tweak');$('mcancel').onclick=()=>$('modal').hidden=true;
+$('pclose').onclick=()=>{stop();$('pres').hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+$('pfull').onclick=()=>{try{const p=$('pres').requestFullscreen();p&&p.catch(()=>{})}catch(e){}};
+$('pstart').onclick=()=>{
+ if(tick){stop();return}
+ if(left<=0)left=start;
+ $('pstart').textContent='Pause';
+ tick=setInterval(()=>{left--;showClock();if(left<=0)stop()},1000);
+};
+$('preset').onclick=()=>{stop();left=start;showClock()};
+$('padd').onclick=()=>{left=Math.max(0,left)+30;showClock()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('pres').hidden)$('pclose').click()}});
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800)}
+const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhex=s=>{try{return new TextDecoder().decode(new Uint8Array((s.match(/../g)||[]).map(x=>parseInt(x,16))))}catch(e){return ''}};
+function planCode(p){return ['p',p.date.replace(/-/g,''),p.len,p.grade,p.type,hex(p.subj)||'0',...p.picks].join('-')}
+function readCode(c){const a=c.split('-');if(a[0]!=='p'||a.length<6)return null;const d=a[1];if(!/^\d{8}$/.test(d))return null;
+ return {date:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`,len:+a[2]||30,grade:a[3],type:a[4],subj:unhex(a[5])||'Lesson plan',picks:a.slice(6).filter(id=>byId[id])}}
+let shown=null;
+function renderShared(p){
+ shown=p;const every=p.grade==='k1'?7:p.grade==='23'?8:10;
+ $('sharebox').innerHTML=`<div class="kick">Pause Points plan · ${p.len}-minute lesson</div><h2>${esc(p.subj)}</h2><p class="when">${esc(fmtDate(p.date))}</p>`+
+ p.picks.map((id,i)=>{const x=byId[id];return `<div class="sstop"><div class="n">${i+1}</div><div><h3>Minute ${every*(i+1)}: ${esc(x.en)}</h3><div class="es">${esc(x.es)} · ${tlabel(x.m)}</div><p style="margin:6px 0 0">${esc(x.how)}</p><div class="note">${x.s.map(([e,s])=>`<div>${esc(e)}</div><div class="es">${esc(s)}</div>`).join('')}</div></div><button class="go" data-act="present" data-id="${x.id}">Present</button></div>`}).join('')+
+ `<div class="acts" style="margin-top:16px"><button class="ghost" id="savecopy">Save to my plans</button></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.id==='savecopy'&&shown){plans.push({...shown,picks:[...shown.picks],pid:Date.now().toString(36)});store.set('plans',plans);renderSaved();toast('Saved to My stuff')}});
+const VIEWS=['home','find','plan','week','mine','all','shared'];
+function route(){
+ let v=location.hash.slice(1);
+ const code=v.startsWith('p-')?readCode(v):null;
+ if(code){renderShared(code);v='shared'}
+ else if(!VIEWS.includes(v)||v==='shared')v=store.get('seen',false)?store.get('view','find'):'home';
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
+ document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',false)||a.dataset.v===v&&a.setAttribute('aria-current','page'));
+ document.body.classList.toggle('home',v==='home');
+ if(v!=='home'&&v!=='shared'){store.set('view',v);store.set('seen',true)}
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+if(!store.get('tip',false))$('tip').hidden=false;
+$('tipx').onclick=()=>{$('tip').hidden=true;store.set('tip',true)};
+all();route();
+}
+</script>
+</body>
+</html>
