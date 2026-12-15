@@ -472,11 +472,11 @@ function route(){
  let v=location.hash.slice(1);
  const code=v.startsWith('p-')?readCode(v):null;
  if(code){renderShared(code);v='shared'}
- else if(!VIEWS.includes(v)||v==='shared')v=store.get('seen',false)?store.get('view','find'):'home';
+ else if(!VIEWS.includes(v)||v==='shared')v='home';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',false)||a.dataset.v===v&&a.setAttribute('aria-current','page'));
  document.body.classList.toggle('home',v==='home');
- if(v!=='home'&&v!=='shared'){store.set('view',v);store.set('seen',true)}
+
  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
