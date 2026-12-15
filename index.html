@@ -132,7 +132,10 @@ select{min-height:44px;border-radius:12px;border:2px solid var(--line);backgroun
 .stopsel{min-height:36px;padding:2px 8px;font-weight:800;border-radius:10px;max-width:100%;color:var(--ink)}
 .stop{grid-template-columns:auto minmax(0,1fr) auto auto auto}.stop .rm{width:44px;padding:0}
 @media(max-width:560px){.stop{grid-template-columns:auto minmax(0,1fr) auto auto}}
-.addstop{justify-self:start;border-style:dashed}.stop .addl{display:block;color:var(--deep);font-weight:800;background:var(--note);border-radius:8px;padding:2px 8px;margin-top:4px;white-space:pre-line}.stop span{color:var(--soft);font-size:14px}
+.addstop{justify-self:start;border-style:dashed}
+#stops .stop{cursor:grab;padding-left:26px}#stops .stop .n{position:relative}#stops .grip{position:absolute;left:-19px;top:8px;color:var(--soft);font-size:14px;letter-spacing:-3px}
+#stops .stop.dragging{opacity:.4}#stops .stop.over{border-color:var(--coral);box-shadow:0 -3px 0 var(--coral)}#stops .stop.over-after{border-color:var(--coral);box-shadow:0 3px 0 var(--coral)}
+#stops select,#stops button{cursor:pointer}.stop .addl{display:block;color:var(--deep);font-weight:800;background:var(--note);border-radius:8px;padding:2px 8px;margin-top:4px;white-space:pre-line}.stop span{color:var(--soft);font-size:14px}
 @media(max-width:560px){.stop{grid-template-columns:auto minmax(0,1fr) auto}.stop .go{grid-column:1/-1}}
 .save{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;margin-top:22px;padding:16px;border-radius:16px;background:var(--bg);border:2px dashed var(--mag)}
 .save label{display:grid;gap:6px;font-weight:800}
@@ -145,13 +148,13 @@ h3.sm{font-size:22px;margin-top:28px}
 </style>
 <section id="plan" class="band view" data-view="plan" hidden>
  <div class="wrap">
-  <div class="head"><div><h2>Plan my stops</h2><p>Chunk your lesson and get a different strategy at each pause. Stops come about every <span id="every">8</span> minutes for this grade band.</p></div></div>
+  <div class="head"><div><h2>Plan my stops</h2><p>Chunk your lesson and get a different strategy at each pause. Stops come about every <span id="every">8</span> minutes for this grade band. Drag a stop to change the order.</p></div></div>
   <div class="pick" id="ppick"></div>
   <div class="prow">
    <label for="len">Lesson length</label>
    <select id="len"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select>
    <span>minutes</span>
-   <button class="ghost" id="replan">New mix for all stops</button>
+   <button class="ghost" id="replan" title="Keeps the same number of stops and picks new strategies for each one">🔀 Shuffle all stops</button>
   </div>
   <div class="track" id="track"></div>
   <div class="ends"><span>Start</span><span id="endlbl">30 min</span></div>
@@ -460,7 +463,7 @@ function renderPlan(){
  if(plan.len!==len||(!plan.keep&&plan.picks.length!==auto)||plan.picks.some(id=>!byId[id])){plan={len,picks:freshPicks(auto),edits:{}};$('psave').textContent='Save this plan'}
  const marks=marksFor(len,sel.grade,plan.picks.length);
  $('track').innerHTML=`<div class="bar"></div><div class="fill" style="width:100%"></div>`+marks.map((m,i)=>`<div class="pin" style="left:${m/len*100}%" title="Minute ${m}">${i+1}</div>`).join('');
- $('stops').innerHTML=marks.length?marks.map((m,i)=>{const x=byId[plan.picks[i]];const ed=plan.edits[i],v=eff(x,ed);return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${m}: <select class="stopsel" data-i="${i}" aria-label="Strategy for stop ${i+1}">${stratOpts(x.id)}</select>${ed?' <span class="edited">Edited for this lesson</span>':''}</b><span>${tlabel(x.m)} · ${esc(v.how)}</span>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="ghost" data-act="swap" data-i="${i}" aria-label="Swap stop ${i+1}" title="Random new one">Swap</button><button class="ghost rm" data-act="rmstop" data-i="${i}" aria-label="Remove stop ${i+1}" title="Remove stop">✕</button><button class="go" data-act="present" data-id="${x.id}" data-ctx="plan" data-stop="${i}">Present</button></div>`}).join(''):'<div class="empty">No stops yet. Add one below, or add strategies from Find.</div>';
+ $('stops').innerHTML=marks.length?marks.map((m,i)=>{const x=byId[plan.picks[i]];const ed=plan.edits[i],v=eff(x,ed);return `<div class="stop" draggable="true" data-i="${i}"><div class="n" title="Drag to reorder"><span class="grip" aria-hidden="true">⋮⋮</span>${i+1}</div><div><b>Minute ${m}: <select class="stopsel" data-i="${i}" aria-label="Strategy for stop ${i+1}">${stratOpts(x.id)}</select>${ed?' <span class="edited">Edited for this lesson</span>':''}</b><span>${tlabel(x.m)} · ${esc(v.how)}</span>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="ghost" data-act="swap" data-i="${i}" aria-label="Swap stop ${i+1}" title="Random new one">Swap</button><button class="ghost rm" data-act="rmstop" data-i="${i}" aria-label="Remove stop ${i+1}" title="Remove stop">✕</button><button class="go" data-act="present" data-id="${x.id}" data-ctx="plan" data-stop="${i}">Present</button></div>`}).join(''):'<div class="empty">No stops yet. Add one below, or add strategies from Find.</div>';
  $('stops').insertAdjacentHTML('beforeend','<button class="ghost addstop" data-act="addstop">+ Add a stop</button>');
 }
 function stratOpts(cur){const p=pool(),ids=new Set(p.map(x=>x.id)),o=x=>`<option value="${x.id}"${x.id===cur?' selected':''}>${esc(nm(x))}</option>`;
@@ -468,6 +471,13 @@ function stratOpts(cur){const p=pool(),ids=new Set(p.map(x=>x.id)),o=x=>`<option
 function setStop(i,id){plan.picks[i]=id;delete plan.edits[i];plan.keep=true;syncSaved();renderPlan()}
 function addStop(id){if(!id){const p=pool().map(x=>x.id),f=p.find(x=>!plan.picks.includes(x))||p[0]||S[0].id;id=f}plan.picks.push(id);plan.keep=true;syncSaved();renderPlan()}
 function rmStop(i){plan.picks.splice(i,1);const ne={};for(const k in plan.edits){const n=+k;if(n<i)ne[n]=plan.edits[k];else if(n>i)ne[n-1]=plan.edits[k]}plan.edits=ne;plan.keep=true;syncSaved();renderPlan()}
+function moveStop(from,to){if(from===to)return;const ids=plan.picks.map((id,i)=>({id,e:plan.edits[i]}));const [m]=ids.splice(from,1);ids.splice(to,0,m);
+ plan.picks=ids.map(o=>o.id);plan.edits={};ids.forEach((o,i)=>{if(o.e)plan.edits[i]=o.e});plan.keep=true;syncSaved();renderPlan()}
+let dragFrom=null;
+$('stops').addEventListener('dragstart',e=>{const s=e.target.closest('.stop[draggable]');if(!s)return;dragFrom=+s.dataset.i;s.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragFrom))}catch(_){}});
+$('stops').addEventListener('dragover',e=>{const s=e.target.closest('.stop[draggable]');if(dragFrom==null||!s)return;e.preventDefault();document.querySelectorAll('#stops .over,#stops .over-after').forEach(x=>x.classList.remove('over','over-after'));const r=s.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;s.classList.add(after?'over-after':'over')});
+$('stops').addEventListener('drop',e=>{const s=e.target.closest('.stop[draggable]');if(dragFrom==null||!s)return;e.preventDefault();const r=s.getBoundingClientRect();let to=+s.dataset.i+(e.clientY>r.top+r.height/2?1:0);if(to>dragFrom)to--;const f=dragFrom;dragFrom=null;moveStop(f,to)});
+$('stops').addEventListener('dragend',()=>{dragFrom=null;document.querySelectorAll('#stops .dragging,#stops .over,#stops .over-after').forEach(x=>x.classList.remove('dragging','over','over-after'))});
 $('stops').addEventListener('change',e=>{if(e.target.classList.contains('stopsel'))setStop(+e.target.dataset.i,e.target.value)});
 function swap(i){const p=pool().map(x=>x.id),cur=plan.picks[i],avail=p.filter(id=>!plan.picks.includes(id));const list=avail.length?avail:p.filter(id=>id!==cur);if(!list.length)return;const at=(list.indexOf(cur)+1+Math.floor(Math.random()*list.length))%list.length;plan.picks[i]=list[at];delete plan.edits[i];plan.keep=true;syncSaved();renderPlan()}
 function syncSaved(){if(!plan.pid)return;const sp=plans.find(q=>q.pid===plan.pid);if(!sp)return;sp.picks=[...plan.picks];sp.len=plan.len;sp.edits=JSON.parse(JSON.stringify(plan.edits));store.set('plans',plans);renderSaved()}
@@ -580,7 +590,10 @@ $('surprise').onclick=surprise;$('surnext').onclick=surprise;
 $('surclose').onclick=()=>{$('sur').hidden=true};
 $('sur').addEventListener('click',e=>{if(e.target.id==='sur')$('sur').hidden=true;if(e.target.closest('[data-act=present]'))$('sur').hidden=true;if(e.target.closest('[data-act=addplan]'))$('sur').hidden=true});
 $('len').onchange=renderPlan;
-$('replan').onclick=()=>{planSeed++;plan.picks=[];renderPlan()};
+$('replan').onclick=()=>{const n=plan.picks.length||marksFor(plan.len).length,p=pool().map(x=>x.id),old=new Set(plan.picks);
+ let fresh=p.filter(id=>!old.has(id));for(let i=fresh.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fresh[i],fresh[j]]=[fresh[j],fresh[i]]}
+ const rest=p.filter(id=>old.has(id)).sort(()=>Math.random()-.5);fresh=[...fresh,...rest];if(!fresh.length)fresh=S.map(x=>x.id);
+ plan.picks=Array.from({length:n},(_,i)=>fresh[i%fresh.length]);plan.edits={};plan.keep=true;syncSaved();renderPlan();toast('New strategies for every stop')};
 $('len').addEventListener('change',()=>{$('psubj').value=''});
 $('pdate').value=today();
 $('saveform').addEventListener('submit',e=>{
