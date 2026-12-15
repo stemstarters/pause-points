@@ -258,6 +258,10 @@ footer{color:var(--soft);font-size:14px}
 #pres .note{font-size:clamp(20px,2.8vw,32px);padding:20px 26px;transform:none}
 #clock{font-family:Fredoka,sans-serif;font-size:clamp(64px,12vw,140px);line-height:1;color:#4fd3d9}
 #clock.done{color:var(--pink)}
+#clock{cursor:pointer;border-bottom:4px dashed rgba(79,211,217,.35)}
+.cwrap{display:grid;gap:4px}.chint{font-size:14px;color:#b9b0d6}
+#cin{font-family:Fredoka,sans-serif;font-size:clamp(48px,9vw,110px);width:4.2ch;line-height:1;border:0;border-radius:14px;padding:4px 10px;color:var(--deep);background:#fff}
+#cin[hidden]{display:none}
 #pres .lang{background:rgba(255,255,255,.12)}#pres .lang b{color:#fff}#pres .lang button{background:transparent;color:#fff}#pres .lang button[aria-pressed=true]{background:#fff;color:var(--deep)}
 .padd{background:#fff;color:var(--deep);border-radius:14px;padding:16px 22px;font-size:clamp(20px,2.8vw,32px);font-weight:800;white-space:pre-line}
 .ped[hidden]{display:none}.ped{background:#fff;color:var(--deep);border-radius:16px;padding:18px;display:grid;gap:12px}
@@ -266,9 +270,6 @@ footer{color:var(--soft);font-size:14px}
 .ped .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.ped .two2{grid-template-columns:1fr}}
 .ped .pbar button{background:var(--pink);color:var(--deep)}.ped .pbar .go{background:var(--coral);color:#fff}
 .pedtip{margin:0;color:#4a3566}
-.tset b{font-size:18px}.tset #tpre{display:flex;gap:6px;flex-wrap:wrap}
-.tset #tpre button{background:rgba(255,255,255,.14);color:#fff;min-width:64px}.tset #tpre button[aria-pressed=true]{background:#fff;color:var(--deep)}
-.tmin{display:flex;gap:8px;align-items:center;font-weight:700}.tmin input{width:80px;min-height:44px;border-radius:12px;border:0;padding:6px 10px;color:var(--deep)}
 .edited{flex:none;background:var(--pink);color:var(--deep);border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px}
 .pbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pbar button{background:#fff;color:var(--deep)}
@@ -292,8 +293,7 @@ footer{color:var(--soft);font-size:14px}
    <label>Add to the board (words, a question, page numbers…)<textarea id="ed-add" rows="2" placeholder="Our words: evaporation, condensation, precipitation"></textarea></label>
    <div class="pbar"><button type="submit" class="go">Save changes</button><button type="button" id="ped-cancel">Cancel</button><button type="button" id="ped-reset">Back to original</button></div>
   </form>
-  <div class="pbar"><div id="clock">1:00</div><button class="go" id="pstart">Start</button><button id="preset">Reset</button><button id="pminus" aria-label="Take off 30 seconds">−30 sec</button><button id="padd" aria-label="Add 30 seconds">+30 sec</button></div>
-  <div class="pbar tset"><b>Set timer</b><span id="tpre"></span><label class="tmin">Minutes <input id="tmin" type="number" min="0" max="60" step="0.5" inputmode="decimal"></label><button id="tgo">Set</button></div>
+  <div class="pbar"><div class="cwrap"><div id="clock" role="button" tabindex="0" title="Tap to type a new time">1:00</div><input id="cin" type="text" inputmode="numeric" aria-label="Type a time, like 1:30 or 2" hidden><span class="chint">Tap the time to type a new one (1:30, 2 or 45)</span></div><button class="go" id="pstart">Start</button><button id="preset">Reset</button><button id="pminus" aria-label="Take off 30 seconds">−30 sec</button><button id="padd" aria-label="Add 30 seconds">+30 sec</button></div>
  </div>
 </div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
@@ -420,9 +420,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if
 function all(){renderLang();renderPick();renderResults();renderPlan();renderSaved();renderWeek();renderMine();renderList()}
 
 let left=60,start=60,tick=null,curId=null;
-const PRE=[[30,'30 sec'],[60,'1 min'],[90,'1½ min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
-function renderPre(){$('tpre').innerHTML=PRE.map(([s,l])=>`<button data-sec="${s}" aria-pressed="${start===s}">${l}</button>`).join('')}
-function setTimer(sec){stop();start=left=Math.max(5,Math.min(3600,Math.round(sec)));showClock();renderPre()}
+function setTimer(sec){stop();start=left=Math.max(5,Math.min(3600,Math.round(sec)));showClock()}
 function showClock(){const m=Math.floor(left/60),s=left%60;$('clock').textContent=left<=0?"Time's up!":`${m}:${String(s).padStart(2,'0')}`;$('clock').classList.toggle('done',left<=0)}
 function stop(){clearInterval(tick);tick=null;$('pstart').textContent='Start'}
 function present(id){
@@ -489,9 +487,15 @@ $('preset').onclick=()=>{stop();left=start;showClock()};
 $('padd').onclick=()=>{left=Math.max(0,left)+30;showClock()};
 $('pminus').onclick=()=>{left=Math.max(0,left-30);showClock();if(left<=0)stop()};
 const rememberTimer=s=>{const t=store.get('timer',{});t[curId]=s;store.set('timer',t)};
-$('tpre').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;setTimer(+b.dataset.sec);rememberTimer(start)});
-$('tgo').onclick=()=>{const v=parseFloat($('tmin').value);if(!(v>0))return;setTimer(v*60);rememberTimer(start);$('tmin').value=''};
-$('tmin').addEventListener('keydown',e=>{if(e.key==='Enter')$('tgo').click()});
+function editClock(){stop();const c=$('clock'),i=$('cin');i.value=`${Math.floor(start/60)}:${String(start%60).padStart(2,'0')}`;c.hidden=true;i.hidden=false;i.focus();i.select()}
+function doneClock(save){const c=$('clock'),i=$('cin');if(i.hidden)return;
+ if(save){const v=i.value.trim();let s=NaN;const m=v.match(/^(\d{1,2})?\s*[:.]\s*(\d{1,2})$/);
+  if(m)s=(+(m[1]||0))*60+(+m[2]);else if(/^\d+(\.\d+)?$/.test(v)){const n=parseFloat(v);s=n<=10?n*60:n}
+  if(s>0){setTimer(s);rememberTimer(start)}}
+ i.hidden=true;c.hidden=false}
+$('clock').onclick=editClock;$('clock').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();editClock()}});
+$('cin').addEventListener('keydown',e=>{if(e.key==='Enter')doneClock(true);if(e.key==='Escape'){e.stopPropagation();doneClock(false)}});
+$('cin').addEventListener('blur',()=>doneClock(true));
 $('pedit').onclick=()=>{const x=byId[curId];if(!x)return;
  $('ed-how').value=x.how;$('ed-add').value=x.add;
  $('ed-stems').innerHTML=x.s.map(([e,s],i)=>`<div class="two2"><label>Stem ${i+1} (English)<textarea data-i="${i}" data-l="0" rows="2">${esc(e)}</textarea></label><label>Stem ${i+1} (Español)<textarea data-i="${i}" data-l="1" rows="2">${esc(s)}</textarea></label></div>`).join('');
