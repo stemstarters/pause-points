@@ -168,7 +168,10 @@ h3.sm{font-size:22px;margin-top:28px}
 #week .big{font-size:clamp(30px,4.5vw,46px)}
 #week .es2{color:#6a3fb0;font-family:Fredoka,sans-serif;font-size:22px;margin:6px 0 14px}
 #week .note{font-size:18px;padding:18px 20px}
-.wkl{margin-top:34px}.wkl h3{margin:0 0 12px}
+.wkl{margin-top:34px}.wkl h3{margin:0}
+.wknav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.wknav #wkprev,.wknav #wknext{width:44px;padding:0;font-size:26px;line-height:1;background:var(--bg)}
+.wknav #wknow{background:var(--bg);min-height:40px;font-size:15px}
 .wl{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .wl .wlh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:8px}
 .wl .wlh b{font-family:Fredoka,sans-serif;font-size:20px}.wl .wlh .day{color:var(--coral);font-weight:800}
@@ -179,7 +182,7 @@ h3.sm{font-size:22px;margin-top:28px}
 </style>
 <section id="week" class="band view" data-view="week" hidden>
  <div class="wrap wk" id="weekbox"></div>
- <div class="wrap wkl"><h3 class="sm" id="wkh">My lessons this week</h3><div id="weeklessons"></div></div>
+ <div class="wrap wkl"><div class="wknav"><button class="ghost" id="wkprev" aria-label="Previous week">‹</button><h3 class="sm" id="wkh">My lessons this week</h3><button class="ghost" id="wknext" aria-label="Next week">›</button><button class="ghost" id="wknow" hidden>Back to this week</button></div><div id="weeklessons"></div></div>
 </section>
 
 <style>
@@ -419,10 +422,13 @@ function renderSaved(){
  const html=list.length?list.map(p=>`<div class="sp"><div><b>${esc(fmtDate(p.date))} · ${esc(p.subj)}</b><span>${p.len} min · ${p.picks.length} stops: ${p.picks.map(id=>esc(byId[id]?byId[id].en:id)).join(', ')}</span></div><div class="acts"><button class="go" data-act="open" data-pid="${p.pid}">Open</button><button class="ghost" data-act="share" data-pid="${p.pid}">Share</button><button class="ghost" data-act="del" data-pid="${p.pid}">${confirmDel===p.pid?'Delete for sure?':'Delete'}</button></div></div>`).join(''):'<div class="empty">No saved plans yet. Pick a date and subject above, then save.</div>';
  $('saved').innerHTML=html;$('saved2').innerHTML=html;renderWeekLessons();
 }
-function weekRange(){const d=new Date();d.setHours(0,0,0,0);const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const sun=new Date(mon);sun.setDate(mon.getDate()+6);const f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;return [f(mon),f(sun),f(d)]}
-function renderWeekLessons(){const [a,z,t]=weekRange(),list=plans.filter(p=>p.date>=a&&p.date<=z).sort((x,y)=>x.date.localeCompare(y.date));
+let wkOff=0;
+function weekRange(){const d=new Date();d.setHours(0,0,0,0);const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7)+7*wkOff);const sun=new Date(mon);sun.setDate(mon.getDate()+6);const f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;return [f(mon),f(sun),f(d),mon,sun]}
+function renderWeekLessons(){const [a,z,t,mon,sun]=weekRange(),md=x=>x.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('wkh').textContent=wkOff===0?'My lessons this week':wkOff===-1?`Last week · ${md(mon)}–${md(sun).replace(/^[A-Za-z]+ /,(mon.getMonth()===sun.getMonth()?"":"$&"))}`:wkOff===1?`Next week · ${md(mon)}–${md(sun).replace(/^[A-Za-z]+ /,(mon.getMonth()===sun.getMonth()?"":"$&"))}`:`Week of ${md(mon)}–${md(sun).replace(/^[A-Za-z]+ /,(mon.getMonth()===sun.getMonth()?"":"$&"))}`;$('wknow').hidden=wkOff===0;
+ const list=plans.filter(p=>p.date>=a&&p.date<=z).sort((x,y)=>x.date.localeCompare(y.date));
  $('weeklessons').innerHTML=list.length?list.map(p=>{const every=p.grade==='k1'?7:p.grade==='45'?10:8;return `<div class="wl${p.date===t?' today':''}"><div class="wlh"><div><span class="day">${p.date===t?'Today · ':''}${esc(fmtDate(p.date))}</span><br><b>${esc(p.subj)}</b> <span class="meta">${p.len} min</span></div><div class="acts"><button class="ghost" data-act="open" data-pid="${p.pid}">Open in Plan</button></div></div>`+
- p.picks.filter(id=>byId[id]).map((id,i)=>{const x=byId[id],ed=p.edits&&p.edits[i],v=eff(x,ed);return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${every*(i+1)}: ${esc(nm(x))}</b>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="go" data-act="present" data-id="${id}" data-ctx="saved" data-pid="${p.pid}" data-stop="${i}">Present</button></div>`}).join('')+`</div>`}).join(''):'<div class="empty" style="border-color:rgba(42,23,71,.25);color:#4a3566">No lessons saved for this week yet. In Plan my stops, save a plan with a date this week and it will show up here.</div>';
+ p.picks.filter(id=>byId[id]).map((id,i)=>{const x=byId[id],ed=p.edits&&p.edits[i],v=eff(x,ed);return `<div class="stop"><div class="n">${i+1}</div><div><b>Minute ${every*(i+1)}: ${esc(nm(x))}</b>${v.add?`<span class="addl">${esc(v.add)}</span>`:''}</div><button class="go" data-act="present" data-id="${id}" data-ctx="saved" data-pid="${p.pid}" data-stop="${i}">Present</button></div>`}).join('')+`</div>`}).join(''):wkOff!==0?'<div class="empty" style="border-color:rgba(42,23,71,.25);color:#4a3566">No lessons saved for that week.</div>':'<div class="empty" style="border-color:rgba(42,23,71,.25);color:#4a3566">No lessons saved for this week yet. In Plan my stops, save a plan with a date this week and it will show up here.</div>';
 }
 function renderWeek(){
  const d=new Date(),days=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5),x=S[Math.floor((days+3)/7)%S.length];
@@ -503,7 +509,7 @@ const onSaved=e=>{
  if(b.dataset.act==='open'){sel.type=p.type;sel.grade=p.grade;store.set('sel',sel);$('len').value=p.len;plan={len:p.len,picks:[...p.picks],edits:JSON.parse(JSON.stringify(p.edits||{})),pid:p.pid};$('pdate').value=p.date;$('psubj').value=p.subj;$('psave').textContent='Save changes';renderPick();renderResults();renderPlan();$('savemsg').textContent=`Opened “${p.subj}” (${fmtDate(p.date)}). Your word edits save as you go. Tap Save changes after swapping stops.`;location.hash='plan'}
  if(b.dataset.act==='share'){location.hash=planCode(p)}
  if(b.dataset.act==='del'){if(confirmDel===p.pid){plans=plans.filter(x=>x!==p);store.set('plans',plans);confirmDel=null}else confirmDel=p.pid;renderSaved()}
-};$('saved').addEventListener('click',onSaved);$('weeklessons').addEventListener('click',e=>{const b=e.target.closest('[data-act=open]');if(b)onSaved(e)});$('saved2').addEventListener('click',onSaved);
+};$('saved').addEventListener('click',onSaved);$('wkprev').onclick=()=>{wkOff--;renderWeekLessons()};$('wknext').onclick=()=>{wkOff++;renderWeekLessons()};$('wknow').onclick=()=>{wkOff=0;renderWeekLessons()};$('weeklessons').addEventListener('click',e=>{const b=e.target.closest('[data-act=open]');if(b)onSaved(e)});$('saved2').addEventListener('click',onSaved);
 $('expand').onclick=e=>{const ds=[...document.querySelectorAll('#list details')],open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);e.currentTarget.textContent=open?'Close all':'Open all'};
 $('q').oninput=renderList;
 $('log').addEventListener('click',e=>{
