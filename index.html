@@ -227,7 +227,7 @@ footer{color:var(--soft);font-size:14px}
  <div class="wrap">
   <div class="head"><div><h2>All strategies</h2><p id="count"></p></div></div>
   <label for="q" class="meta">Search strategies</label><br>
-  <div class="prow" style="margin:0"><input id="q" type="search" placeholder="Try “partner”, “math” or “dibujo”"><button class="ghost" id="expand">Open all</button><div class="lang" data-lang-toggle></div></div>
+  <div class="prow" style="margin:0"><input id="q" type="search" placeholder="Try “partner”, “math” or “dibujo”"><button class="ghost" id="expand">Open all</button><button class="ghost" id="postall">🖨 Posters for these</button><div class="lang" data-lang-toggle></div></div>
   <div class="list" id="list"></div>
  </div>
 </section>
@@ -256,6 +256,37 @@ footer{color:var(--soft);font-size:14px}
 </section>
 </main>
 <div id="toast" hidden role="status"></div>
+<div id="poster" hidden role="dialog" aria-modal="true" aria-label="Printable posters">
+ <div class="pobar"><button class="go" id="poprint">🖨 Print</button><button class="ghost" id="poclose">Close</button><div class="lang" data-lang-toggle></div><span id="pocount"></span></div>
+ <div id="posheets"></div>
+</div>
+<style>
+#poster{position:fixed;inset:0;z-index:35;background:#3a3150;overflow:auto;padding:16px}
+#poster[hidden]{display:none}
+.pobar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:0 auto 16px;max-width:820px;background:var(--bg);border-radius:16px;padding:10px}
+.pobar .ghost{background:var(--bg)}#pocount{color:var(--soft);font-weight:700}
+.sheet{width:min(100%,8.5in);aspect-ratio:8.5/11;margin:0 auto 24px;background:#fff;color:#2a1747;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;font-size:clamp(9px,1.6vw,15px);container-type:inline-size}
+.sheet .sh-top{background:#5B45C9;color:#fff;padding:5cqw 6cqw 4cqw;position:relative}
+.sheet .sh-top svg{position:absolute;right:5cqw;top:4.5cqw;width:13cqw;height:13cqw}
+.sheet h2{font-family:Fredoka,sans-serif;font-weight:600;font-size:9cqw;line-height:1;margin:0;max-width:78%}
+.sheet .sh-es{font-family:Fredoka,sans-serif;font-size:5cqw;color:#4FE3DA;margin-top:1.5cqw;max-width:78%}
+.sheet .chips{display:flex;gap:2cqw;flex-wrap:wrap;padding:3.5cqw 6cqw 0}
+.sheet .chips span{background:#E6DEFF;border-radius:99px;padding:.8cqw 3cqw;font-weight:800;font-size:2.8cqw}
+.sheet .chips span:first-child{background:#C879FF}
+.sheet .sh-how{padding:3.5cqw 6cqw 0;font-size:3.6cqw;line-height:1.35;font-weight:700}
+.sheet .sh-lbl{padding:4cqw 6cqw 1.5cqw;font-family:Fredoka,sans-serif;font-size:3.6cqw;color:#139EA5}
+.sheet .sh-note{margin:0 6cqw;background:#4FE3DA;color:#063a3c;border-radius:1.2cqw 1.2cqw 5cqw 1.2cqw;padding:3.5cqw 4.5cqw;transform:rotate(-.8deg);box-shadow:0 1cqw 0 rgba(0,0,0,.08);flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.6cqw;margin-bottom:4cqw}
+.sheet .sh-note .st{font-size:5.2cqw;font-weight:800;line-height:1.2}
+.sheet .sh-note .st i{display:block;font-weight:700;font-size:4.6cqw;opacity:.85;margin-top:.6cqw}
+.sheet .sh-foot{display:flex;justify-content:space-between;padding:2.5cqw 6cqw;border-top:.4cqw solid #E6DEFF;font-size:2.4cqw;color:#5e5677;font-weight:700}
+@media print{
+ @page{size:letter portrait;margin:0}
+ body.printing>*:not(#poster){display:none!important}
+ body.printing #poster{position:static;background:#fff;padding:0;overflow:visible}
+ body.printing .pobar{display:none}
+ body.printing .sheet{width:8.5in;height:11in;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
 <footer class="band"><div class="wrap">Pause Points · a distributive summarizing hub · favorites and logs stay in this browser.</div></footer>
 
 <style>
@@ -446,10 +477,23 @@ function renderList(){
  const q=$('q').value.trim().toLowerCase();
  const r=S.filter(x=>!q||[x.en,x.es,x.how,x.g,x.mat].join(' ').toLowerCase().includes(q)||x.s.flat().join(' ').toLowerCase().includes(q));
  $('count').textContent=`${S.length} strategies, each with English and Spanish stems. Showing ${r.length}.`;
- $('list').innerHTML=r.map(x=>`<details class="item" data-id="${x.id}"${was.has(x.id)?' open':''}><summary><b>${esc(x.en)}</b><span class="meta">${esc(x.es)} · ${tlabel(x.m)}</span></summary><div class="body"><p>${esc(x.how)}</p><div class="note">${stems(x)}</div><p class="meta"><b>Materials:</b> ${esc(x.mat)} · <b>Grouping:</b> ${esc(x.g.replace(' ',', '))}</p><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button>${iconBtns(x)}</div></div></details>`).join('')||'<div class="empty">No strategies match that search.</div>';
+ $('list').innerHTML=r.map(x=>`<details class="item" data-id="${x.id}"${was.has(x.id)?' open':''}><summary><b>${esc(x.en)}</b><span class="meta">${esc(x.es)} · ${tlabel(x.m)}</span></summary><div class="body"><p>${esc(x.how)}</p><div class="note">${stems(x)}</div><p class="meta"><b>Materials:</b> ${esc(x.mat)} · <b>Grouping:</b> ${esc(x.g.replace(' ',', '))}</p><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button><button class="ghost" data-act="poster" data-id="${x.id}">Poster</button>${iconBtns(x)}</div></div></details>`).join('')||'<div class="empty">No strategies match that search.</div>';
 }
 function renderLang(){document.querySelectorAll('[data-lang-toggle]').forEach(el=>el.innerHTML='<b>Stems</b>'+OPT.lang.o.map(([v,l])=>`<button type="button" data-lang="${v}" aria-pressed="${sel.lang===v}">${v==='both'?'Both':l}</button>`).join(''))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;sel.lang=b.dataset.lang;store.set('sel',sel);renderPick();renderLang();renderResults();renderPlan();renderMine();renderList();if(!$('pres').hidden&&curId)present(curId)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;sel.lang=b.dataset.lang;store.set('sel',sel);renderPick();renderLang();renderResults();renderPlan();renderMine();renderList();if(!$('pres').hidden&&curId)present(curId);if(!$('poster').hidden)renderPosters()});
+const GN={solo:'Solo',partner:'Partners',group:'Table groups',whole:'Whole class'},GRN={k1:'K–1','23':'2–3','45':'4–5'};
+let posterIds=[];
+function sheet(x){const L=sel.lang,paw=document.querySelector('#hero .paw').outerHTML;
+ const title=L==='es'?x.es:x.en,sub2=L==='both'&&x.es!==x.en?x.es:'';
+ const st=x.s.map(([e,s])=>`<div class="st">${L==='es'?esc(s):esc(e)}${L==='both'?`<i>${esc(s)}</i>`:''}</div>`).join('');
+ return `<div class="sheet"><div class="sh-top">${paw}<h2>${esc(title)}</h2>${sub2?`<div class="sh-es">${esc(sub2)}</div>`:''}</div>
+ <div class="chips"><span>${tlabel(x.m)}</span>${x.g.split(' ').map(g=>`<span>${GN[g]||g}</span>`).join('')}<span>Grades ${x.gr.split(' ').map(g=>GRN[g]).join(', ')}</span></div>
+ <div class="sh-how">${esc(x.how)}</div>
+ <div class="sh-lbl">${L==='es'?'Para hablar':L==='en'?'Sentence stems':'Sentence stems · Para hablar'}</div>
+ <div class="sh-note">${st}</div>
+ <div class="sh-foot"><span>Materials: ${esc(x.mat)}</span><span>Pause Points</span></div></div>`}
+function renderPosters(){$('posheets').innerHTML=posterIds.map(id=>sheet(byId[id])).join('');$('pocount').textContent=posterIds.length>1?`${posterIds.length} posters`:'';}
+function openPosters(ids){posterIds=ids;renderLang();renderPosters();$('poster').hidden=false;$('poster').scrollTop=0;$('poprint').focus()}
 function all(){renderLang();renderPick();renderResults();renderPlan();renderSaved();renderWeek();renderMine();renderList()}
 
 let left=60,start=60,tick=null,curId=null;
@@ -481,6 +525,7 @@ function copy(text,btn){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const id=b.dataset.id,a=b.dataset.act;
+ if(a==='poster')openPosters([id]);
  if(a==='present')present(id,b.dataset.ctx?{k:b.dataset.ctx,i:+b.dataset.stop,pid:b.dataset.pid}:null);
  if(a==='swap')swap(+b.dataset.i);
  if(a==='fav'){const on=!favs.includes(id);toast(on?'Saved to My stuff':'Removed from favorites');favs=on?[...favs,id]:favs.filter(f=>f!==id);store.set('fav',favs);renderResults();renderWeek();renderMine();renderList()}
@@ -510,6 +555,10 @@ const onSaved=e=>{
  if(b.dataset.act==='share'){location.hash=planCode(p)}
  if(b.dataset.act==='del'){if(confirmDel===p.pid){plans=plans.filter(x=>x!==p);store.set('plans',plans);confirmDel=null}else confirmDel=p.pid;renderSaved()}
 };$('saved').addEventListener('click',onSaved);$('wkprev').onclick=()=>{wkOff--;renderWeekLessons()};$('wknext').onclick=()=>{wkOff++;renderWeekLessons()};$('wknow').onclick=()=>{wkOff=0;renderWeekLessons()};$('weeklessons').addEventListener('click',e=>{const b=e.target.closest('[data-act=open]');if(b)onSaved(e)});$('saved2').addEventListener('click',onSaved);
+$('postall').onclick=()=>{const ids=[...document.querySelectorAll('#list details')].map(d=>d.dataset.id);if(ids.length)openPosters(ids)};
+$('poclose').onclick=()=>{$('poster').hidden=true};
+$('poprint').onclick=()=>{document.body.classList.add('printing');window.print()};
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 $('expand').onclick=e=>{const ds=[...document.querySelectorAll('#list details')],open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);e.currentTarget.textContent=open?'Close all':'Open all'};
 $('q').oninput=renderList;
 $('log').addEventListener('click',e=>{
@@ -557,7 +606,7 @@ $('ped').addEventListener('submit',e=>{e.preventDefault();const o=ORIG[curId],s=
  present(curId);if(pctx&&pctx.k==='plan')toast(plan.pid?'Saved to this lesson':'Saved. Save the plan to keep it');if(pctx&&pctx.k==='saved')toast('Saved to this lesson')});
 $('ped-cancel').onclick=()=>{$('ped').hidden=true};
 $('ped-reset').onclick=()=>{putEdit(null);present(curId);toast('Back to the original')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('sur').hidden)$('sur').hidden=true;else if(!$('pres').hidden){if(!$('ped').hidden)$('ped').hidden=true;else $('pclose').click()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('poster').hidden)$('poster').hidden=true;else if(!$('sur').hidden)$('sur').hidden=true;else if(!$('pres').hidden){if(!$('ped').hidden)$('ped').hidden=true;else $('pclose').click()}}});
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800)}
 const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const unhex=s=>{try{return new TextDecoder().decode(new Uint8Array((s.match(/../g)||[]).map(x=>parseInt(x,16))))}catch(e){return ''}};
