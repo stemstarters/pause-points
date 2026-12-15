@@ -85,7 +85,11 @@ svg{width:22px;height:22px;flex:none}
 .top{display:flex;gap:10px;justify-content:space-between;align-items:start}
 .card p{margin:0}
 .note{background:var(--note);color:var(--noteink);border-radius:4px 4px 14px 4px;padding:12px 14px;box-shadow:0 2px 0 rgba(0,0,0,.08);transform:rotate(-.6deg)}
-.note div{padding:3px 0}.note .es{opacity:.8;font-style:italic}
+.note div{padding:3px 0}.note .add{white-space:pre-line;background:rgba(255,255,255,.55);border-radius:8px;padding:6px 10px;margin-bottom:6px}.note .es{font-style:italic;padding-bottom:7px}.note .es:last-child{padding-bottom:3px}.note .es+div{border-top:1px dashed rgba(6,58,60,.25);padding-top:7px}
+.lang{display:inline-flex;gap:4px;background:var(--pink);border-radius:14px;padding:4px;flex-wrap:wrap}
+.lang button{min-height:38px;padding:4px 12px;background:transparent;color:var(--deep);border-radius:10px}
+.lang button[aria-pressed=true]{background:var(--coral);color:#fff}
+.lang b{align-self:center;padding:0 6px 0 8px;color:var(--deep);font-size:14px}
 .more summary{cursor:pointer;font-weight:800;color:var(--coral);min-height:32px}
 .more p{margin-top:8px}
 .meta{font-size:14px;color:var(--soft)}
@@ -104,7 +108,7 @@ svg{width:22px;height:22px;flex:none}
   <div class="pick" id="pick"></div>
   <div class="head">
    <div><h3 id="rtitle" style="font-size:24px">Ideas for your lesson</h3><p id="rsub"></p></div>
-   <button class="go" id="shuffle">Show me different ones</button>
+   <div class="acts" style="margin:0"><div class="lang" data-lang-toggle></div><button class="go" id="shuffle">Show me different ones</button></div>
   </div>
   <div class="cards" id="results"></div>
  </div>
@@ -212,7 +216,7 @@ footer{color:var(--soft);font-size:14px}
  <div class="wrap">
   <div class="head"><div><h2>All strategies</h2><p id="count"></p></div></div>
   <label for="q" class="meta">Search strategies</label><br>
-  <div class="prow" style="margin:0"><input id="q" type="search" placeholder="Try “partner”, “math” or “dibujo”"><button class="ghost" id="expand">Open all</button></div>
+  <div class="prow" style="margin:0"><input id="q" type="search" placeholder="Try “partner”, “math” or “dibujo”"><button class="ghost" id="expand">Open all</button><div class="lang" data-lang-toggle></div></div>
   <div class="list" id="list"></div>
  </div>
 </section>
@@ -249,10 +253,23 @@ footer{color:var(--soft);font-size:14px}
 #pres .in{max-width:1100px;margin:0 auto;display:grid;gap:22px}
 #pres h2{font-size:clamp(40px,7vw,80px)}
 #pres .es{color:var(--note);font-family:Fredoka,sans-serif;font-size:clamp(22px,3.4vw,36px)}
+#pres .note .es{color:var(--noteink);font-family:inherit;font-size:inherit}
 #pres .how{font-size:clamp(20px,2.6vw,28px);max-width:50ch}
 #pres .note{font-size:clamp(20px,2.8vw,32px);padding:20px 26px;transform:none}
 #clock{font-family:Fredoka,sans-serif;font-size:clamp(64px,12vw,140px);line-height:1;color:#4fd3d9}
 #clock.done{color:var(--pink)}
+#pres .lang{background:rgba(255,255,255,.12)}#pres .lang b{color:#fff}#pres .lang button{color:#fff}#pres .lang button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.padd{background:#fff;color:var(--deep);border-radius:14px;padding:16px 22px;font-size:clamp(20px,2.8vw,32px);font-weight:800;white-space:pre-line}
+.ped[hidden]{display:none}.ped{background:#fff;color:var(--deep);border-radius:16px;padding:18px;display:grid;gap:12px}
+.ped label{display:grid;gap:4px;font-weight:800}
+.ped textarea{font:inherit;font-size:17px;border:2px solid var(--pink);border-radius:10px;padding:8px 10px;width:100%;resize:vertical;color:var(--deep);background:#fff}
+.ped .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.ped .two2{grid-template-columns:1fr}}
+.ped .pbar button{background:var(--pink);color:var(--deep)}.ped .pbar .go{background:var(--coral);color:#fff}
+.pedtip{margin:0;color:#4a3566}
+.tset b{font-size:18px}.tset #tpre{display:flex;gap:6px;flex-wrap:wrap}
+.tset #tpre button{background:rgba(255,255,255,.14);color:#fff;min-width:64px}.tset #tpre button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.tmin{display:flex;gap:8px;align-items:center;font-weight:700}.tmin input{width:80px;min-height:44px;border-radius:12px;border:0;padding:6px 10px;color:var(--deep)}
+.edited{flex:none;background:var(--pink);color:var(--deep);border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px}
 .pbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pbar button{background:#fff;color:var(--deep)}
 .pbar .go{background:var(--sun);color:#fff}
@@ -263,11 +280,20 @@ footer{color:var(--soft);font-size:14px}
 </style>
 <div id="pres" hidden role="dialog" aria-modal="true" aria-label="Present strategy">
  <div class="in">
-  <div class="pbar"><button id="pclose">Close</button><button id="pfull">Full screen</button></div>
+  <div class="pbar"><button id="pclose">Close</button><button id="pfull">Full screen</button><button id="pedit">Edit for my lesson</button><div class="lang" data-lang-toggle></div></div>
   <div><h2 id="pname"></h2><div class="es" id="pes"></div></div>
   <p class="how" id="phow"></p>
   <div class="note" id="pstems"></div>
-  <div class="pbar"><div id="clock">1:00</div><button class="go" id="pstart">Start</button><button id="preset">Reset</button><button id="padd">+30 sec</button></div>
+  <div class="padd" id="pextra" hidden></div>
+  <form id="ped" class="ped" hidden>
+   <p class="pedtip">Change anything for today's lesson. Fill in the blanks, add your words, or rewrite a stem. Changes stay on this device until you reset them.</p>
+   <label>Directions<textarea id="ed-how" rows="2"></textarea></label>
+   <div id="ed-stems"></div>
+   <label>Add to the board (words, a question, page numbers…)<textarea id="ed-add" rows="2" placeholder="Our words: evaporation, condensation, precipitation"></textarea></label>
+   <div class="pbar"><button type="submit" class="go">Save changes</button><button type="button" id="ped-cancel">Cancel</button><button type="button" id="ped-reset">Back to original</button></div>
+  </form>
+  <div class="pbar"><div id="clock">1:00</div><button class="go" id="pstart">Start</button><button id="preset">Reset</button><button id="pminus" aria-label="Take off 30 seconds">−30 sec</button><button id="padd" aria-label="Add 30 seconds">+30 sec</button></div>
+  <div class="pbar tset"><b>Set timer</b><span id="tpre"></span><label class="tmin">Minutes <input id="tmin" type="number" min="0" max="60" step="0.5" inputmode="decimal"></label><button id="tgo">Set</button></div>
  </div>
 </div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
@@ -305,52 +331,57 @@ const S=[
 {id:'stand',en:'Stand Up, Hand Up, Pair Up',es:'De pie, mano arriba, en pareja',t:'read direct video science math text',m:3,g:'partner whole',gr:'k1 23 45',how:'Students stand, raise a hand, and high-five the nearest classmate to pair up. They share, then sit.',mat:'None',why:'A movement break and a summary in one.',s:[['Something I learned is…','Algo que aprendí es…'],['What did you learn?','¿Qué aprendiste tú?']]}
 ];
 const byId=Object.fromEntries(S.map(x=>[x.id,x]));
+const ORIG=Object.fromEntries(S.map(x=>[x.id,{how:x.how,s:x.s.map(r=>[...r])}]));
 const OPT={
- type:{label:'What are you teaching?',o:[['read','Read-aloud'],['direct','Mini-lesson'],['video','Video'],['science','Science investigation'],['math','Math problem solving'],['text','Content reading']]},
- grade:{label:'Grade band',o:[['k1','K–1'],['23','2–3'],['45','4–5']]},
- time:{label:'Time per stop',o:[['1','1 min'],['3','2–3 min'],['5','5 min']]},
- group:{label:'Grouping',o:[['solo','Solo'],['partner','Partners'],['group','Table groups'],['whole','Whole class']]},
+ type:{label:'What are you teaching?',o:[['all','All lesson types'],['read','Read-aloud'],['direct','Mini-lesson'],['video','Video'],['science','Science investigation'],['math','Math problem solving'],['text','Content reading']]},
+ grade:{label:'Grade band',o:[['all','All grades'],['k1','K–1'],['23','2–3'],['45','4–5']]},
+ time:{label:'Time per stop',o:[['all','Any time'],['1','1 min'],['3','2–3 min'],['5','5 min']]},
+ group:{label:'Grouping',o:[['all','Any grouping'],['solo','Solo'],['partner','Partners'],['group','Table groups'],['whole','Whole class']]},
  lang:{label:'Language',o:[['en','English'],['es','Español'],['both','Both / Ambos']]}
 };
 const store={get(k,d){try{const v=localStorage.getItem('pp.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pp.'+k,JSON.stringify(v))}catch(e){}}};
 const sel=Object.assign({type:'read',grade:'23',time:'3',group:'partner',lang:'both'},store.get('sel',{}));
-let favs=store.get('fav',[]),log=store.get('log',[]),offset=0,planSeed=0;
+for(const k in OPT)if(!OPT[k].o.some(o=>o[0]===sel[k]))sel[k]=k==='lang'?'both':'all';
+let favs=store.get('fav',[]),log=store.get('log',[]),offset=0,planSeed=0,edits=store.get('edits',{});
+function applyEdits(){for(const x of S){const o=ORIG[x.id],e=edits[x.id];x.how=e&&e.how?e.how:o.how;x.s=e&&e.s?o.s.map((r,i)=>[e.s[i]&&e.s[i][0]||r[0],e.s[i]&&e.s[i][1]||r[1]]):o.s.map(r=>[...r]);x.add=e&&e.add||'';x.ed=!!e}}
+applyEdits();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const nm=x=>sel.lang==='es'?x.es:x.en;
 const sub=x=>sel.lang==='both'&&x.es!==x.en?`<p class="sub">${esc(x.es)}</p>`:'';
-const stems=x=>x.s.map(([e,s])=>sel.lang==='en'?`<div>${esc(e)}</div>`:sel.lang==='es'?`<div>${esc(s)}</div>`:`<div>${esc(e)}</div><div class="es">${esc(s)}</div>`).join('');
+const addLine=x=>x.add?`<div class="add"><b>${esc(x.add)}</b></div>`:'';
+const stems=x=>addLine(x)+x.s.map(([e,s])=>sel.lang==='en'?`<div>${esc(e)}</div>`:sel.lang==='es'?`<div>${esc(s)}</div>`:`<div>${esc(e)}</div><div class="es">${esc(s)}</div>`).join('');
 const tlabel=m=>m===1?'1 min':m===3?'2–3 min':'5 min';
 
 function renderPick(){
  $('pick').innerHTML=Object.entries(OPT).map(([k,v])=>`<label for="sel-${k}">${v.label}<select id="sel-${k}" data-k="${k}">${v.o.map(([val,l])=>`<option value="${val}"${sel[k]===val?' selected':''}>${l}</option>`).join('')}</select></label>`).join('');
 }
-$('pick').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;sel[k]=e.target.value;store.set('sel',sel);offset=0;renderResults();renderPlan();renderMine();renderList();renderWeek()});
+$('pick').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;sel[k]=e.target.value;store.set('sel',sel);offset=0;renderLang();renderResults();renderPlan();renderMine();renderList();renderWeek()});
 function hash(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 function pool(){
- const t=+sel.time;
- let p=S.filter(x=>x.t.includes(sel.type)&&x.gr.includes(sel.grade));
- return p.map(x=>({x,sc:(x.m===t?4:x.m<t?2:0)+(x.g.includes(sel.group)?3:0)+(hash(x.id+sel.type+sel.grade)%100)/100})).sort((a,b)=>b.sc-a.sc).map(o=>o.x);
+ const t=+sel.time,anyT=sel.time==='all',anyG=sel.group==='all';
+ let p=S.filter(x=>(sel.type==='all'||x.t.includes(sel.type))&&(sel.grade==='all'||x.gr.includes(sel.grade)));
+ return p.map(x=>({x,sc:(anyT?0:x.m===t?4:x.m<t?2:0)+(anyG?0:x.g.includes(sel.group)?3:0)+(hash(x.id+sel.type+sel.grade)%100)/100})).sort((a,b)=>b.sc-a.sc).map(o=>o.x);
 }
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const STAR=SV('<path d="M12 17.75l-6.17 3.24 1.18-6.87L2 9.26l6.9-1 3.1-6.26 3.1 6.26 6.9 1-5 4.86 1.18 6.87z"/>'),CHECK=SV('<path d="M5 12l5 5L20 7"/>');
 function iconBtns(x){const f=favs.includes(x.id);return `<button class="ib" data-act="fav" data-id="${x.id}" aria-pressed="${f}" aria-label="${f?'Remove from':'Save to'} favorites" title="${f?'Saved':'Save'}">${STAR}</button><button class="ib" data-act="log" data-id="${x.id}" aria-label="I tried it" title="I tried it">${CHECK}</button>`}
 function card(x){
- return `<article class="card"><div class="top"><h3>${esc(nm(x))}</h3><span class="time">${tlabel(x.m)}</span></div>${sub(x)}<div class="note">${stems(x)}</div><details class="more"><summary>How to run it</summary><p>${esc(x.how)}</p><p class="meta"><b>Materials:</b> ${esc(x.mat)}</p><p class="meta">${esc(x.why)}</p></details><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button>${iconBtns(x)}</div></article>`;
+ return `<article class="card"><div class="top"><h3>${esc(nm(x))}</h3><span class="time">${tlabel(x.m)}</span></div>${sub(x)}${x.ed?'<span class="edited" style="align-self:start">Edited for my lesson</span>':''}<div class="note">${stems(x)}</div><details class="more"><summary>How to run it</summary><p>${esc(x.how)}</p><p class="meta"><b>Materials:</b> ${esc(x.mat)}</p><p class="meta">${esc(x.why)}</p></details><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button>${iconBtns(x)}</div></article>`;
 }
 function renderResults(){
  const p=pool(),n=Math.min(4,p.length),out=[];
  for(let i=0;i<n;i++)out.push(p[(offset+i)%p.length]);
  const lab=k=>OPT[k].o.find(o=>o[0]===sel[k])[1];
- $('rsub').textContent=`${lab('type')} · ${lab('grade')} · ${lab('time')} · ${lab('group')} — ${p.length} strategies match`;
+ $('rsub').textContent=`${lab('type')} · ${lab('grade')} · ${lab('time')} · ${lab('group')} · ${p.length} strategies match`;
  $('results').innerHTML=n?out.map(card).join(''):'<div class="empty">No matches for this mix. Try a different grade band or lesson type.</div>';
  $('shuffle').hidden=p.length<=4;
 }
 let plan={len:30,picks:[]};
-function marksFor(len){const every=sel.grade==='k1'?7:sel.grade==='23'?8:10,m=[];for(let t=every;t<=len-3;t+=every)m.push(t);return m}
+function marksFor(len){const every=sel.grade==='k1'?7:sel.grade==='45'?10:8,m=[];for(let t=every;t<=len-3;t+=every)m.push(t);return m}
 function freshPicks(n){const p=pool();return Array.from({length:n},(_,i)=>p[(i*2+planSeed)%p.length].id)}
 function renderPlan(){
- const len=+$('len').value,every=sel.grade==='k1'?7:sel.grade==='23'?8:10;
+ const len=+$('len').value,every=sel.grade==='k1'?7:sel.grade==='45'?10:8;
  $('every').textContent=every;$('endlbl').textContent=len+' min';
  const marks=marksFor(len);
  if(plan.len!==len||plan.picks.length!==marks.length||plan.picks.some(id=>!byId[id])){plan={len,picks:freshPicks(marks.length)}}
@@ -384,17 +415,24 @@ function renderList(){
  $('count').textContent=`${S.length} strategies, each with English and Spanish stems. Showing ${r.length}.`;
  $('list').innerHTML=r.map(x=>`<details class="item" data-id="${x.id}"${was.has(x.id)?' open':''}><summary><b>${esc(x.en)}</b><span class="meta">${esc(x.es)} · ${tlabel(x.m)}</span></summary><div class="body"><p>${esc(x.how)}</p><div class="note">${stems(x)}</div><p class="meta"><b>Materials:</b> ${esc(x.mat)} · <b>Grouping:</b> ${esc(x.g.replace(' ',', '))}</p><div class="acts"><button class="go" data-act="present" data-id="${x.id}">Present</button>${iconBtns(x)}</div></div></details>`).join('')||'<div class="empty">No strategies match that search.</div>';
 }
-function all(){renderPick();renderResults();renderPlan();renderSaved();renderWeek();renderMine();renderList()}
+function renderLang(){document.querySelectorAll('[data-lang-toggle]').forEach(el=>el.innerHTML='<b>Stems</b>'+OPT.lang.o.map(([v,l])=>`<button type="button" data-lang="${v}" aria-pressed="${sel.lang===v}">${v==='both'?'Both':l}</button>`).join(''))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;sel.lang=b.dataset.lang;store.set('sel',sel);renderPick();renderLang();renderResults();renderPlan();renderMine();renderList();if(!$('pres').hidden&&curId)present(curId)});
+function all(){renderLang();renderPick();renderResults();renderPlan();renderSaved();renderWeek();renderMine();renderList()}
 
-let left=60,start=60,tick=null;
+let left=60,start=60,tick=null,curId=null;
+const PRE=[[30,'30 sec'],[60,'1 min'],[90,'1½ min'],[120,'2 min'],[180,'3 min'],[300,'5 min']];
+function renderPre(){$('tpre').innerHTML=PRE.map(([s,l])=>`<button data-sec="${s}" aria-pressed="${start===s}">${l}</button>`).join('')}
+function setTimer(sec){stop();start=left=Math.max(5,Math.min(3600,Math.round(sec)));showClock();renderPre()}
 function showClock(){const m=Math.floor(left/60),s=left%60;$('clock').textContent=left<=0?"Time's up!":`${m}:${String(s).padStart(2,'0')}`;$('clock').classList.toggle('done',left<=0)}
 function stop(){clearInterval(tick);tick=null;$('pstart').textContent='Start'}
 function present(id){
  const x=byId[id];if(!x)return;
  $('pname').textContent=sel.lang==='es'?x.es:x.en;
  $('pes').textContent=sel.lang==='both'&&x.es!==x.en?x.es:'';
- $('phow').textContent=x.how;$('pstems').innerHTML=stems(x);
- stop();start=left=x.m===3?150:x.m*60;showClock();$('pres').hidden=false;$('pclose').focus();
+ $('phow').textContent=x.how;$('pstems').innerHTML=x.s.map(([e,s])=>sel.lang==='en'?`<div>${esc(e)}</div>`:sel.lang==='es'?`<div>${esc(s)}</div>`:`<div>${esc(e)}</div><div class="es">${esc(s)}</div>`).join('');
+ $('pextra').textContent=x.add;$('pextra').hidden=!x.add;$('ped').hidden=true;$('pedit').textContent=x.ed?'Edit again':'Edit for my lesson';
+ if(curId!==id){curId=id;const t=store.get('timer',{})[id];setTimer(t||(x.m===3?150:x.m*60))}
+ $('pres').hidden=false;if(document.activeElement===document.body||!$('pres').contains(document.activeElement))$('pclose').focus();
 }
 let logId=null;
 function copy(text,btn){
@@ -439,7 +477,7 @@ $('log').addEventListener('click',e=>{
 });
 function rate(r){const d=new Date();log.push({id:logId,r,d:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`});store.set('log',log);$('modal').hidden=true;toast('Logged. See it in My stuff');renderMine()}
 $('mgood').onclick=()=>rate('good');$('mmeh').onclick=()=>rate('tweak');$('mcancel').onclick=()=>$('modal').hidden=true;
-$('pclose').onclick=()=>{stop();$('pres').hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+$('pclose').onclick=()=>{stop();curId=null;$('pres').hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
 $('pfull').onclick=()=>{try{const p=$('pres').requestFullscreen();p&&p.catch(()=>{})}catch(e){}};
 $('pstart').onclick=()=>{
  if(tick){stop();return}
@@ -449,7 +487,24 @@ $('pstart').onclick=()=>{
 };
 $('preset').onclick=()=>{stop();left=start;showClock()};
 $('padd').onclick=()=>{left=Math.max(0,left)+30;showClock()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('pres').hidden)$('pclose').click()}});
+$('pminus').onclick=()=>{left=Math.max(0,left-30);showClock();if(left<=0)stop()};
+const rememberTimer=s=>{const t=store.get('timer',{});t[curId]=s;store.set('timer',t)};
+$('tpre').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;setTimer(+b.dataset.sec);rememberTimer(start)});
+$('tgo').onclick=()=>{const v=parseFloat($('tmin').value);if(!(v>0))return;setTimer(v*60);rememberTimer(start);$('tmin').value=''};
+$('tmin').addEventListener('keydown',e=>{if(e.key==='Enter')$('tgo').click()});
+$('pedit').onclick=()=>{const x=byId[curId];if(!x)return;
+ $('ed-how').value=x.how;$('ed-add').value=x.add;
+ $('ed-stems').innerHTML=x.s.map(([e,s],i)=>`<div class="two2"><label>Stem ${i+1} (English)<textarea data-i="${i}" data-l="0" rows="2">${esc(e)}</textarea></label><label>Stem ${i+1} (Español)<textarea data-i="${i}" data-l="1" rows="2">${esc(s)}</textarea></label></div>`).join('');
+ $('ped').hidden=false;$('ed-how').focus()};
+$('ped').addEventListener('submit',e=>{e.preventDefault();const o=ORIG[curId],s=o.s.map(r=>[...r]);
+ $('ed-stems').querySelectorAll('textarea').forEach(t=>{s[+t.dataset.i][+t.dataset.l]=t.value.trim()||o.s[+t.dataset.i][+t.dataset.l]});
+ const how=$('ed-how').value.trim()||o.how,add=$('ed-add').value.trim();
+ if(how===o.how&&!add&&s.every((r,i)=>r[0]===o.s[i][0]&&r[1]===o.s[i][1]))delete edits[curId];else edits[curId]={how,s,add};
+ store.set('edits',edits);applyEdits();present(curId);refresh();toast('Saved for your lesson')});
+$('ped-cancel').onclick=()=>{$('ped').hidden=true};
+$('ped-reset').onclick=()=>{delete edits[curId];store.set('edits',edits);applyEdits();present(curId);refresh();toast('Back to the original')};
+function refresh(){renderResults();renderPlan();renderWeek();renderList();if(shown)renderShared(shown)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(!$('pres').hidden){if(!$('ped').hidden)$('ped').hidden=true;else $('pclose').click()}}});
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800)}
 const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const unhex=s=>{try{return new TextDecoder().decode(new Uint8Array((s.match(/../g)||[]).map(x=>parseInt(x,16))))}catch(e){return ''}};
@@ -457,9 +512,9 @@ function planCode(p){return ['p',p.date.replace(/-/g,''),p.len,p.grade,p.type,he
 function readCode(c){const a=c.split('-');if(a[0]!=='p'||a.length<6)return null;const d=a[1];if(!/^\d{8}$/.test(d))return null;
  return {date:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`,len:+a[2]||30,grade:a[3],type:a[4],subj:unhex(a[5])||'Lesson plan',picks:a.slice(6).filter(id=>byId[id])}}
 let shown=null;
-document.addEventListener('click',e=>{if(e.target.id==='copylink'){const ok=/stemstarters\.(com|github\.io)$/.test(location.hostname);copy(ok?location.href:'https://pausepoints.stemstarters.com/'+location.hash,e.target)}});
+document.addEventListener('click',e=>{if(e.target.id==='copylink'){const ok=/(teachertabs\.com|stemstarters\.(com|github\.io))$/.test(location.hostname);copy(ok?location.href:'https://pausepoints.teachertabs.com/'+location.hash,e.target)}});
 function renderShared(p){
- shown=p;const every=p.grade==='k1'?7:p.grade==='23'?8:10;
+ shown=p;const every=p.grade==='k1'?7:p.grade==='45'?10:8;
  $('sharebox').innerHTML=`<div class="kick">Pause Points plan · ${p.len}-minute lesson</div><h2>${esc(p.subj)}</h2><p class="when">${esc(fmtDate(p.date))}</p>`+
  p.picks.map((id,i)=>{const x=byId[id];return `<div class="sstop"><div class="n">${i+1}</div><div><h3>Minute ${every*(i+1)}: ${esc(x.en)}</h3><div class="es">${esc(x.es)} · ${tlabel(x.m)}</div><p style="margin:6px 0 0">${esc(x.how)}</p><div class="note">${x.s.map(([e,s])=>`<div>${esc(e)}</div><div class="es">${esc(s)}</div>`).join('')}</div></div><button class="go" data-act="present" data-id="${x.id}">Present</button></div>`}).join('')+
  `<div class="acts" style="margin-top:16px"><button class="ghost" id="savecopy">Save to my plans</button></div>`;
