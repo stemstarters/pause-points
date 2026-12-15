@@ -233,12 +233,9 @@ footer{color:var(--soft);font-size:14px}
  <div class="wrap">
   <div class="sh" id="sharebox"></div>
   <div class="howto" id="howto">
-   <b>How to put this plan in your slides</b>
-   <ol>
-    <li>At the top of this page, open <b>Share</b> and make sure the people you want can view Pause Points.</li>
-    <li>Choose <b>Copy link</b>. While this plan is showing, the link opens straight to it.</li>
-    <li>Paste the link in your slide as a button or text link. You can also take a screenshot of the plan above.</li>
-   </ol>
+   <b>Put this plan in your slides</b>
+   <div class="acts" style="margin:10px 0 6px"><button class="go" id="copylink">Copy link to this plan</button></div>
+   <span>Paste the link into a slide as a text link or button. Anyone who opens it sees this plan. You can also take a screenshot.</span>
   </div>
  </div>
 </section>
@@ -460,6 +457,7 @@ function planCode(p){return ['p',p.date.replace(/-/g,''),p.len,p.grade,p.type,he
 function readCode(c){const a=c.split('-');if(a[0]!=='p'||a.length<6)return null;const d=a[1];if(!/^\d{8}$/.test(d))return null;
  return {date:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`,len:+a[2]||30,grade:a[3],type:a[4],subj:unhex(a[5])||'Lesson plan',picks:a.slice(6).filter(id=>byId[id])}}
 let shown=null;
+document.addEventListener('click',e=>{if(e.target.id==='copylink'){const ok=/stemstarters\.(com|github\.io)$/.test(location.hostname);copy(ok?location.href:'https://pausepoints.stemstarters.com/'+location.hash,e.target)}});
 function renderShared(p){
  shown=p;const every=p.grade==='k1'?7:p.grade==='23'?8:10;
  $('sharebox').innerHTML=`<div class="kick">Pause Points plan · ${p.len}-minute lesson</div><h2>${esc(p.subj)}</h2><p class="when">${esc(fmtDate(p.date))}</p>`+
